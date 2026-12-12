@@ -117,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.1";
+const APPV="1.2";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -157,7 +157,7 @@ function save(){D.ts=Date.now();const j=JSON.stringify(D);try{localStorage.setIt
 
 /* ====== État de l'interface ====== */
 let tab=0,anim="",sview="ex",day=P(new Date().getDay())?new Date().getDay():firstDay(),ei=-1,hk=-1,cm=0,bm=0,sub=0,seg=0,sb=0,per=4,mi=0,xe="",xm=0,pz="Face",sel=[],ph=[],cph=[],armSet=-1,gi=-1,dk=0;
-try{tab=+localStorage.getItem("evo1tab")||0}catch(e){}
+/* Au lancement : toujours Accueil. En revenant sur l app deja ouverte, l onglet reste le meme. */
 function firstDay(){const g=new Date().getDay();for(let i=1;i<8;i++){const k=(g+i)%7;if(D.pg[k])return k}return 2}
 function exs(){return(P(day)||{e:[]}).e}
 function ex(i){return exs()[i]}
