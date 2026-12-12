@@ -79,8 +79,8 @@ nav button.on{color:var(--ac)}
 #rt{flex:none;display:none;background:var(--cd);border-top:2px solid var(--ac);padding:6px 14px}
 #rt .num{font-size:30px}
 #rt.fin{background:var(--ac);color:var(--on)}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
-#sh{position:fixed;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--cd);border-radius:26px 26px 0 0;border-top:1px solid var(--bd);z-index:41;display:none;padding:8px 18px calc(22px + env(safe-area-inset-bottom,0px));transition:transform .2s ease}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:52;display:none}
+#sh{position:fixed;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--cd);border-radius:26px 26px 0 0;border-top:1px solid var(--bd);z-index:53;display:none;padding:8px 18px calc(22px + env(safe-area-inset-bottom,0px));transition:transform .2s ease}
 #sh .hdl{width:44px;height:5px;border-radius:9px;background:var(--bd);margin:4px auto 12px}
 #sh .in{max-width:560px;margin:0 auto}
 #pv{position:fixed;inset:0;background:#000;z-index:60;display:none;flex-direction:column}
@@ -110,7 +110,7 @@ svg.ch{width:100%;height:auto;display:block}
 <div id="sp"></div>
 <div id="app"><div id="sc"><main id="v"></main></div><div id="rt"></div><nav id="nv"></nav></div>
 <div id="ov" onclick="closeSh()"></div><div id="sh"><div class="hdl"></div><div class="in" id="shi"></div></div>
-<div id="pv"></div><div id="ob"><div class="in" id="obi"></div></div><input type="file" id="impf" accept=".json,application/json" hidden><div id="toast"></div>
+<div id="pv"></div><div id="ob"><div class="in" id="obi"></div></div><input type="file" id="impf" hidden><div id="toast"></div>
 <script>
 /* ====== Base ====== */
 const $=id=>document.getElementById(id);
@@ -482,14 +482,26 @@ async function shareOrDownload(name,txt,type){const blob=new Blob([txt],{type});
  try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){toast("Export impossible ici");return false}}
 async function expJ(){const photos=ph.filter(p=>p.u&&p.u.indexOf("data:")==0).map(p=>({id:p.id,d:p.d,pz:p.pz,u:p.u}));const txt=JSON.stringify({app:"evolift",v:1,export:today,D,photos});if(await shareOrDownload("evolift-sauvegarde-"+today+".json",txt,"application/json")){D.cfg.lastExp=today;save();rd();toast("Sauvegarde prête")}}
 function pickImp(){const f=$("impf");f.value="";f.click()}
-function readImp(file){const fr=new FileReader();fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(e){toast("Fichier illisible");return}
+let IP={t:"",p:0};
+function impUI(){return'<h2>Importation</h2><div class="m" style="margin-top:6px">'+esc(IP.t)+'</div><div class="bar" style="margin-top:12px;height:10px"><i style="width:'+Math.round(IP.p)+'%"></i></div><div class="m" style="margin-top:6px;text-align:right">'+Math.round(IP.p)+' %</div><div class="m" style="margin-top:6px;font-size:13px">Garde l\'app ouverte jusqu\'à la fin.</div>'}
+function impSet(t,p){IP.t=t;IP.p=p;if(SH!==impUI)openSh(impUI);else rdSh()}
+function readImp(file){const fr=new FileReader();impSet("Lecture du fichier…",0);
+ fr.onprogress=e=>{if(e.lengthComputable)impSet("Lecture du fichier…",e.loaded/e.total*50)};
+ fr.onerror=()=>{closeSh();toast("Impossible de lire le fichier")};
+ fr.onload=()=>{impSet("Analyse des données…",55);setTimeout(()=>{let o;try{o=JSON.parse(fr.result)}catch(e){closeSh();toast("Fichier illisible");return}
  let ND=null,photos=[];if(o&&o.D&&o.D.s){ND=o.D;photos=o.photos||[]}else if(o&&o.s&&o.w&&o.m){ND=o}
- if(!ND){toast("Ce fichier n'est pas une sauvegarde Evolift");return}
+ if(!ND){closeSh();toast("Ce fichier n'est pas une sauvegarde Evolift");return}
  const n=ND.s.length,has=D.s.length+D.w.length;
  openSh(()=>'<h2>Importer</h2><div class="m" style="margin-top:6px">'+n+' séance(s) · '+(ND.w||[]).length+' pesée(s) · '+(ND.m||[]).length+' mensuration(s) · '+photos.length+' photo(s)</div>'+(has?'<div class="warn">Les données actuelles de l\'app seront remplacées.</div>':'')+'<button class="btn w" style="margin-top:14px" id="impok">Importer</button>');
  $("impok").onclick=()=>{const keep=D.cfg||{},old=!(ND.cfg&&ND.cfg.done);D=ND;norm();if(old&&!D.o.end)D.o.end="2027-07-01";if(!Object.keys(D.pg).length)D.pg=defProg();if(!D.cfg.start){const ds=D.s.map(x=>x.d).sort();D.cfg.start=ds[0]||today}D.cfg=Object.assign({},keep,D.cfg,{done:true});norm();
-  ix(db=>{const t=db.transaction("p","readwrite"),st=t.objectStore("p");st.clear();photos.forEach(p=>{if(p&&p.id&&p.u)st.put(p)});t.oncomplete=()=>{lp()}});
-  day=P(new Date().getDay())?new Date().getDay():firstDay();save();closeSh();closeOb();toast("Données importées");rd()}};fr.readAsText(file)}
+  day=P(new Date().getDay())?new Date().getDay():firstDay();save();
+  const L=photos.filter(q=>q&&q.id&&q.u),N=L.length;impSet(N?"Photos : 0 / "+N:"Enregistrement…",60);
+  const fin=m=>{IP.p=100;rdSh();setTimeout(()=>{closeSh();closeOb();toast(m);rd()},400)};
+  ix(db=>{const t=db.transaction("p","readwrite"),st=t.objectStore("p");st.clear();let k=0;
+   L.forEach(q=>{const r=st.put(q);r.onsuccess=()=>{k++;impSet("Photos : "+k+" / "+N,60+k/N*40)}});
+   t.oncomplete=()=>{lp();fin("Données importées")};
+   t.onerror=t.onabort=()=>{fin("Données importées, mais pas toutes les photos")}})}},60)};
+ fr.readAsText(file)}
 function resetAll(){const b=$("rz");if(!rza){rza=1;b.textContent="Confirmer : tout effacer";setTimeout(()=>{rza=0;const x=$("rz");if(x)x.textContent="Tout remettre à zéro"},4000);return}rza=0;D={s:[],w:[],m:[]};norm();save();ph=[];cph=[];sel=[];try{ix(x=>x.transaction("p","readwrite").objectStore("p").clear())}catch(e){}OB={i:0,name:"",start:today,goal:"masse",prog:"p3",w:"",wt:"",gl:[1,2,3],end:"",sp:"discipline"};openOb()}
 let cst="";function csy(){}
 /* ====== Feuille du bas ====== */
