@@ -117,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.2";
+const APPV="1.3";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -443,8 +443,8 @@ let OXG=[];
 const pg=(c,b,t)=>t>b?Math.max(0,Math.min(1,(c-b)/(t-b))):t<b?Math.max(0,Math.min(1,(b-c)/(b-t))):(c>=t?1:0);
 function goals(){const O=D.o,w=D.w.slice().sort((x,y)=>x[0]<y[0]?-1:1),ss=D.s.slice().sort((x,y)=>x.d<y.d?-1:1);
  const bs=(nm,f)=>{let b=null,m=0;ss.forEach(s=>{const q=s.e[nm];if(q&&q.length){const v=Math.max(...q.map(f));if(b===null)b=v;if(v>m)m=v}});return[b||0,m]};
- const wb=w.length?w[0][1]:0,wc=w.length?w[w.length-1][1]:0,wt=D.cfg.wt?+D.cfg.wt:+(wb+5).toFixed(1),db=bs("Développé couché haltères",q=>q.w||0),pmA=bs("Pompes classiques",q=>q.r),pm=ters("po").length?[tb0("po"),tbest("po")]:pmA,tr=tbest("tr"),tt=tr<10?10:15,mu=(O.mu||[]).filter(Boolean).length,hs=(O.hs||[]).filter(Boolean).length;
- let G=[{n:"Poids",p:w.length?pg(wc,wb,wt):0,v:w.length?wc+" / "+wt+" kg":"–"},{n:"Tractions",p:pg(tr,0,tt),v:tr+" / "+tt},{n:"Pompes",p:pg(pm[1],pm[0],50),v:pm[1]+" / 50"},{n:"Dév. couché",p:pg(db[1],db[0],15),v:db[1]+" / 15 kg"},{n:"Muscle-up",p:mu/MU.length,v:mu+"/"+MU.length+" paliers"},{n:"Pompe en équilibre",p:hs/HS.length,v:hs+"/"+HS.length+" paliers"}];
+ const wb=w.length?w[0][1]:0,wc=w.length?w[w.length-1][1]:0,GO=D.cfg.goal||"masse",FZ=!D.cfg.wt&&GO=="force",wt=D.cfg.wt?+D.cfg.wt:+(GO=="seche"?wb-5:GO=="force"?wb:wb+5).toFixed(1),db=bs("Développé couché haltères",q=>q.w||0),pmA=bs("Pompes classiques",q=>q.r),pm=ters("po").length?[tb0("po"),tbest("po")]:pmA,tr=tbest("tr"),tt=tr<10?10:15,mu=(O.mu||[]).filter(Boolean).length,hs=(O.hs||[]).filter(Boolean).length;
+ let G=[{n:"Poids",p:!w.length?0:FZ?Math.max(0,Math.min(1,1-(Math.abs(wc-wb)-1.5)/3)):pg(wc,wb,wt),v:!w.length?"–":FZ?wc+" kg · zone "+(+(wb-1.5).toFixed(1))+"–"+(+(wb+1.5).toFixed(1)):wc+" / "+wt+" kg"},{n:"Tractions",p:pg(tr,0,tt),v:tr+" / "+tt},{n:"Pompes",p:pg(pm[1],pm[0],50),v:pm[1]+" / 50"},{n:"Dév. couché",p:pg(db[1],db[0],15),v:db[1]+" / 15 kg"},{n:"Muscle-up",p:mu/MU.length,v:mu+"/"+MU.length+" paliers"},{n:"Pompe en équilibre",p:hs/HS.length,v:hs+"/"+HS.length+" paliers"}];
  G=G.map((g,i)=>(g.b=i,g)).filter(g=>(O.hid||[]).indexOf(g.b)<0);
  (O.x||[]).forEach(q=>{const dn=(O["x_"+q.id]||[]).filter(Boolean).length;G.push(q.t=="p"?{n:q.n,x:q,p:q.st.length?dn/q.st.length:0,v:dn+"/"+q.st.length+" paliers"}:{n:q.n,x:q,p:pg(q.c,q.s,q.g),v:q.c+" / "+q.g+(q.u?" "+q.u:"")})});
  return{G,wb,w,db}}
@@ -465,7 +465,7 @@ function tui(k){const L=ters(k),b=tbest(k);return'<div class="m" style="margin-t
 let gda=0;
 function goalSh(i){gi=i;gda=0;openSh(()=>{const g=OXG[gi];if(!g)return"";const r=goals();let d='<h2>'+esc(g.n)+'</h2><div class="m">'+esc(g.v)+'</div>';
  if(g.x)d+=oxDetail(g.x);
- else if(g.b==0)d+='<div class="m" style="margin-top:10px">Départ : '+(r.w.length?r.wb+" kg":"à ta 1re pesée")+" · objectif "+(D.cfg.wt?D.cfg.wt+" kg":"+5 kg")+'. Ajoute tes pesées dans Suivi.</div><label class="f">Poids visé (kg)<input id="gwt" type="number" step="0.5" inputmode="decimal" value="'+esc(D.cfg.wt||"")+'"></label><button class="btn s w" style="margin-top:8px" onclick="D.cfg.wt=+$(\'gwt\').value||undefined;save();rd();toast(\'Objectif mis à jour\')">Enregistrer</button>';
+ else if(g.b==0)d+='<div class="m" style="margin-top:10px">Départ : '+(r.w.length?r.wb+" kg":"à ta 1re pesée")+" · objectif "+(D.cfg.wt?D.cfg.wt+" kg":({seche:"−5 kg",force:"rester à ton poids de départ, à 1,5 kg près"})[D.cfg.goal]||"+5 kg")+'. Ajoute tes pesées dans Suivi.</div><label class="f">Poids visé (kg)<input id="gwt" type="number" step="0.5" inputmode="decimal" value="'+esc(D.cfg.wt||"")+'"></label><button class="btn s w" style="margin-top:8px" onclick="D.cfg.wt=+$(\'gwt\').value||undefined;save();rd();toast(\'Objectif mis à jour\')">Enregistrer</button>';
  else if(g.b==1)d+='<div class="m" style="margin-top:10px">Test mensuel : maximum de tractions strictes, sans élastique. Objectif 10, bonus 15.</div>'+tui("tr");
  else if(g.b==2)d+='<div class="m" style="margin-top:10px">Test mensuel : maximum de pompes classiques. Objectif 50.</div>'+tui("po");
  else if(g.b==3)d+='<div class="m" style="margin-top:10px">Ta charge max par haltère au développé couché (départ : '+r.db[0]+" kg). Objectif 15 kg.</div>";
