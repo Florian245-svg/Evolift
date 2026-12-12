@@ -87,6 +87,7 @@ nav button.on{color:var(--ac)}
 #pv img{flex:1;min-height:0;width:100%;object-fit:contain}
 #toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--ac);color:var(--on);font:800 19px "Barlow Condensed",sans-serif;text-transform:uppercase;text-align:center;padding:14px;border-radius:18px;z-index:80;display:none;pointer-events:none}
 #sp{position:fixed;inset:0;background:#000 center/contain no-repeat;z-index:100;transition:opacity .5s ease}
+#spb{position:absolute;left:20%;right:20%;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;display:block}#spb::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--ac);border-radius:99px;transition:width .2s linear}
 .gp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .gp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:3px solid transparent;display:block}
 .gp img.on{border-color:var(--ac)}
@@ -107,7 +108,7 @@ svg.ch{width:100%;height:auto;display:block}
 .spg button{border:2px solid var(--bd);border-radius:14px;aspect-ratio:9/16;background:#000 center/cover no-repeat;color:var(--mu);font:700 13px Barlow,sans-serif;padding:0}
 .spg button.on{border-color:var(--ac)}
 </style></head><body>
-<div id="sp"></div>
+<div id="sp"><i id="spb"></i></div>
 <div id="app"><div id="sc"><main id="v"></main></div><div id="rt"></div><nav id="nv"></nav></div>
 <div id="ov" onclick="closeSh()"></div><div id="sh"><div class="hdl"></div><div class="in" id="shi"></div></div>
 <div id="pv"></div><div id="ob"><div class="in" id="obi"></div></div><input type="file" id="impf" hidden><div id="toast"></div>
@@ -116,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.0";
+const APPV="1.1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -240,8 +241,8 @@ function ste(k){const iv=$("t"+k),v=+iv.value,d=$("td"+k).value;if(iv.value===""
  D.o.te[k]=(D.o.te[k]||[]).filter(x=>x.d!=d);const b=tbest(k);D.o.te[k].push({d:d,v:v});save();toast(v>b&&b>0?"Nouveau record : "+v:"Test enregistré : "+v);rd()}
 
 /* ====== Graphique ====== */
-function ch(pts){if(pts.length<2)return'<div class="m" style="padding:10px 0">Pas assez de valeurs sur cette période (2 minimum).</div>';
- const W=340,H=120,p=24,xs=pts.map(q=>+new Date(q[0]+"T12:00")),ys=pts.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys),pp=(b-a)*.18||.5,y0=a-pp,y1=b+pp,lab=pts.length<=8;
+function ch(pts,nl){if(pts.length<2)return'<div class="m" style="padding:10px 0">Pas assez de valeurs sur cette période (2 minimum).</div>';
+ const W=340,H=120,p=24,xs=pts.map(q=>+new Date(q[0]+"T12:00")),ys=pts.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys),pp=(b-a)*.18||.5,y0=a-pp,y1=b+pp,lab=pts.length<=8&&!nl;
  const Q=pts.map((q,i)=>[p+(xs[i]-x0)/(x1-x0||1)*(W-2*p),H-p-(q[1]-y0)/(y1-y0)*(H-2*p)]);
  return'<svg class="ch" viewBox="0 0 '+W+' '+H+'"><polyline fill="none" stroke="#ff6b1a" stroke-width="3" stroke-linejoin="round" points="'+Q.map(q=>q.join(",")).join(" ")+'"/>'+Q.map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#ff6b1a"/>'+(lab||i==Q.length-1?'<text x="'+q[0]+'" y="'+(q[1]-10)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#f4f4f5">'+pts[i][1]+'</text>':"")).join("")+'<text x="'+p+'" y="'+(H-6)+'" font-size="12" fill="#a3a3ad">'+fd(pts[0][0])+'</text><text x="'+(W-p)+'" y="'+(H-6)+'" font-size="12" text-anchor="end" fill="#a3a3ad">'+fd(pts[pts.length-1][0])+'</text></svg>'}
 function pf(a){const c=new Date();c.setDate(c.getDate()-[7,30,91,182,99999][per]);const cut=iso(c);return a.filter(q=>q[0]>=cut)}
@@ -258,7 +259,7 @@ function checklist(){const g=new Date(),T=P(g.getDay()),it=[];
  if(!it.length)return"";const dn=it.filter(x=>x[1]).length;
  return'<div class="c"><div class="row sp"><h2 style="margin:0">À faire</h2><span class="m">'+dn+"/"+it.length+'</span></div>'+it.map(x=>'<div class="li" onclick="'+x[2]+'" style="cursor:pointer"><span class="ck'+(x[1]?" on":"")+'">'+(x[1]?"✓":"")+'</span><span style="flex:1;font-weight:600;'+(x[1]?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(x[0])+'</span><span class="m" style="font-size:18px">›</span></div>').join("")+'</div>'}
 function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.getDay()]+" "+g.getDate()+" "+MN[g.getMonth()];
- let h='<div class="row sp" style="margin-bottom:6px"><span class="m" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px">'+ds+'</span><button class="chip'+(vacOn()?" on":"")+'" style="'+(vacOn()?"background:var(--bl);border-color:var(--bl);color:#04203f":"")+'" onclick="vtog()">'+(vacOn()?"Fin des vacances":"Vacances")+'</button></div>';
+ let h='<div class="row sp" style="margin-bottom:6px"><div class="row" style="gap:8px"><button class="arw" onclick="openStg()" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><span class="m" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px">'+ds+'</span></div><button class="chip'+(vacOn()?" on":"")+'" style="'+(vacOn()?"background:var(--bl);border-color:var(--bl);color:#04203f":"")+'" onclick="vtog()">'+(vacOn()?"Fin des vacances":"Vacances")+'</button></div>';
  const s=D.s.find(x=>x.d==today&&x.k==g.getDay());
  h+='<div class="c" style="background:linear-gradient(160deg,#2a1206,#151517 60%);border-color:#4a2410">';
  if(pre){const n=Math.round((new Date(START+"T12:00")-new Date(today+"T12:00"))/864e5);h+='<h1 style="margin:0 0 6px">Début le '+fd(START)+'</h1><div class="m">Plus que '+n+" jour"+(n>1?"s":"")+'.</div>'}
@@ -321,7 +322,7 @@ function rProg(){let h='<button class="btn s" style="margin-bottom:8px" onclick=
   h+='<button class="btn s w" style="margin-top:10px" onclick="editEx('+k+',-1)">+ Ajouter un exercice</button></div>'});
  const free=WK.filter(k=>!P(k));
  if(free.length)h+='<div class="c"><h2>Ajouter un jour</h2><div class="chips">'+free.map(k=>'<button class="chip" onclick="addDay('+k+')">'+JR[k]+'</button>').join("")+'</div></div>';
- h+='<div class="c"><h2>Minuteur de repos</h2><div class="m">Il sonne et vibre à la fin du repos, tant que l\'app reste ouverte à l\'écran.</div><div class="li" style="margin-top:6px"><span style="flex:1;font-weight:600">Son</span><button class="chip'+(snd()?" on":"")+'" onclick="setPref(\'muscu3snd\','+(!snd())+')">'+(snd()?"Activé":"Coupé")+'</button></div><div class="li"><span style="flex:1;font-weight:600">Vibration</span><button class="chip'+(vib()?" on":"")+'" onclick="setPref(\'muscu3vib\','+(!vib())+')">'+(vib()?"Activée":"Coupée")+'</button></div><button class="btn w" style="margin-top:10px" onclick="testAlarm()">Tester l\'alarme</button></div>';
+ if(0)h+='<div class="c"><h2>Minuteur de repos</h2><div class="m">Il sonne et vibre à la fin du repos, tant que l\'app reste ouverte à l\'écran.</div><div class="li" style="margin-top:6px"><span style="flex:1;font-weight:600">Son</span><button class="chip'+(snd()?" on":"")+'" onclick="setPref(\'evo1snd\','+(!snd())+')">'+(snd()?"Activé":"Coupé")+'</button></div><div class="li"><span style="flex:1;font-weight:600">Vibration</span><button class="chip'+(vib()?" on":"")+'" onclick="setPref(\'evo1vib\','+(!vib())+')">'+(vib()?"Activée":"Coupée")+'</button></div><button class="btn w" style="margin-top:10px" onclick="testAlarm()">Tester l\'alarme</button></div>';
  h+='<button class="btn s w" onclick="resetProg()">Choisir un autre programme</button>';return h}
 function mvEx(k,i,d){const a=P(k).e,j=i+d;[a[i],a[j]]=[a[j],a[i]];save();rd()}
 function addDay(k){D.pg[k]={t:JR[k]+" · nouvelle séance",e:[]};save();rd();editDay(k)}
@@ -347,7 +348,7 @@ let eda=0;function delEx(){if(!eda){eda=1;$("edl").textContent="Confirmer";setTi
 /* ====== Onglet Suivi ====== */
 function goSuivi(i){sub=i;swTab(2)}
 function rSuivi(){const S=["Poids","Mensu.","Photos","Exercices"];return'<h1>Suivi</h1><div class="seg">'+S.map((n,i)=>'<button class="'+(i==sub?"on":"")+'" onclick="sub='+i+';sel=[];rd()">'+n+'</button>').join("")+'</div>'+[rPoids,rMens,rPhotos,rExo][sub]()}
-function rPoids(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w[n-1];
+function rPoidsOld(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w[n-1];
  let h='<div class="c"><div class="row"><input type="date" id="pd" value="'+today+'" style="flex:1"><input id="pk" type="number" step="0.1" inputmode="decimal" placeholder="kg" style="width:74px;text-align:center"><button class="btn" onclick="addW()">Ajouter</button></div></div>';
  if(n){h+='<div class="c"><div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:40px">'+l[1]+'</span><span class="m" style="font-size:18px">kg · le '+fd(l[0])+'</span></div>';
   if(n>1){const d1=l[1]-w[n-2][1],d0=l[1]-w[0][1];h+='<div class="g2" style="margin-top:10px"><div><div class="num '+(d1>=0?"ok":"dn")+'" style="font-size:22px">'+sgn(+d1.toFixed(1))+' kg</div><div class="m">vs dernière</div></div><div><div class="num '+(d0>=0?"ok":"dn")+'" style="font-size:22px">'+sgn(+d0.toFixed(1))+' kg</div><div class="m">depuis le début</div></div></div>';
@@ -356,7 +357,7 @@ function rPoids(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w
  return h}
 function addW(){const k=+$("pk").value,d=$("pd").value;if(!k||!d){toast("Entre ton poids");return}D.w=D.w.filter(q=>q[0]!=d);D.w.push([d,k]);save();toast("Pesée ajoutée");rd()}
 function delW(d){D.w=D.w.filter(q=>q[0]!=d);save();rd()}
-function rMens(){const m=D.m.slice().sort((a,b)=>a.d<b.d?-1:1),f=m[0],v=m.slice(-3);
+function rMensOld(){const m=D.m.slice().sort((a,b)=>a.d<b.d?-1:1),f=m[0],v=m.slice(-3);
  let h='<button class="btn w" style="margin-bottom:8px" onclick="mensForm()">+ Nouvelle mesure</button>';if(!m.length)return h+'<div class="c m">Mesure-toi le 1er de chaque mois, en cm.</div>';
  h+='<div class="c tw"><table><tr><th></th>'+v.map(x=>'<th>'+fd(x.d)+'</th>').join("")+'</tr>'+ML.map((n,i)=>'<tr><td>'+n+'</td>'+v.map(x=>{const dl=x!==f&&x.v[i]!=null&&f.v[i]!=null?+(x.v[i]-f.v[i]).toFixed(1):null;return'<td><b>'+(x.v[i]==null?"–":x.v[i])+'</b>'+(dl!=null?' <span class="'+(dl>=0?"ok":"dn")+'" style="font-size:13px">'+sgn(dl)+'</span>':"")+'</td>'}).join("")+'</tr>').join("")+'</table><div class="m" style="margin-top:8px;font-size:14px">En vert ou rouge : l\'écart depuis ta 1re mesure.</div></div>';
  const pts=m.filter(x=>x.v[mi]!=null).map(x=>[x.d,x.v[mi]]);
@@ -367,6 +368,44 @@ function addM(){const v=ML.map((n,i)=>{const x=$("m"+i).value;return x===""?null
 function rExo(){const nm={};D.s.forEach(s=>{for(const n in s.e)if(s.e[n].length)nm[n]=1});const ks=Object.keys(nm).sort();if(!ks.length)return'<div class="c m">Les courbes apparaîtront après ta première séance.</div>';if(!nm[xe])xe=ks[0];
  const L=D.s.filter(s=>s.e[xe]&&s.e[xe].length).sort((a,b)=>a.d<b.d?-1:1),pts=L.map(s=>{const q=s.e[xe];let v=xm==0?Math.max(...q.map(x=>x.w||0)):xm==1?Math.max(...q.map(x=>x.r)):q.reduce((t,x)=>t+(x.w||1)*x.r,0);return[s.d,Math.round(v*10)/10]});
  return'<div class="c"><select onchange="xe=this.value;rd()">'+ks.map(n=>'<option'+(n==xe?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select><div class="chips" style="margin:12px 0">'+["Charge max","Reps max","Volume"].map((n,i)=>'<button class="chip'+(i==xm?" on":"")+'" onclick="xm='+i+';rd()">'+n+'</button>').join("")+'</div>'+pbar()+ch(pf(pts))+'</div>'}
+
+/* ====== Suivi simplifié ====== */
+let pwp=0,pws=0,mo=-1;
+function rPoids(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w[n-1];
+ let h='<div class="c"><div class="row"><input type="date" id="pd" value="'+today+'" style="flex:1"><input id="pk" type="number" step="0.1" inputmode="decimal" placeholder="kg" style="width:74px;text-align:center"><button class="btn" onclick="addW()">Ajouter</button></div></div>';
+ if(!n)return h+'<div class="c m">Pèse-toi une fois par semaine, à jeun.</div>';
+ h+='<div class="c" style="text-align:center;padding:16px 12px"><div class="num" style="font-size:56px">'+l[1]+' <span style="font-size:24px">kg</span></div>';
+ if(n>1){const d0=+(l[1]-w[0][1]).toFixed(1);h+='<div style="font-weight:700;font-size:17px;margin-top:6px">'+sgn(d0)+' kg depuis le début</div>'}
+ const f=w.slice(-4);if(f.length>=3){const wk=(f[f.length-1][1]-f[0][1])/((new Date(f[f.length-1][0])-new Date(f[0][0]))/6048e5||1),GO=D.cfg.goal||"masse",CB={masse:[.1,.35],seche:[-.75,-.2],force:[-.15,.15]}[GO]||[-9,9],
+  M=wk<CB[0]?[GO=="seche"?"Tu perds vite : mange un peu plus":"Mange un peu plus chaque jour","#fbbf24"]:wk>CB[1]?[GO=="masse"?"Tu prends vite : mange un peu moins":"Réduis un peu les portions","#fbbf24"]:["Bon rythme, continue","var(--ok)"];
+  h+='<div style="display:inline-block;margin-top:10px;padding:6px 14px;border-radius:99px;background:var(--cd2);font-weight:700;color:'+M[1]+'">'+M[0]+'</div>'}
+ h+='</div>';
+ const c=new Date();c.setDate(c.getDate()-[30,91,99999][pwp]);const cut=iso(c);
+ h+='<div class="c"><div class="chips" style="margin-bottom:8px">'+["1 mois","3 mois","Tout"].map((x,i)=>'<button class="chip'+(i==pwp?" on":"")+'" onclick="pwp='+i+';rd()">'+x+'</button>').join("")+'</div>'+ch(w.filter(q=>q[0]>=cut),1)+'</div>';
+ h+='<button class="btn s w" onclick="pws=!pws;rd()">'+(pws?"Masquer mes pesées":"Voir mes pesées")+'</button>';
+ if(pws)h+='<div class="c" style="margin-top:8px">'+w.slice().reverse().map(q=>'<div class="li"><span style="flex:1;font-weight:600">'+fd(q[0])+'</span><b>'+q[1]+' kg</b><button class="del" onclick="delW(\''+q[0]+'\')" aria-label="Supprimer">✕</button></div>').join("")+'</div>';
+ return h}
+function rMens(){const m=D.m.slice().sort((a,b)=>a.d<b.d?-1:1);
+ let h='<button class="btn w" style="margin-bottom:8px" onclick="mensForm()">+ Nouvelle mesure</button>';if(!m.length)return h+'<div class="c m">Mesure-toi le 1er de chaque mois, en cm.</div>';
+ const fv=i=>{const x=m.find(q=>q.v[i]!=null);return x?x.v[i]:null},lv=i=>{for(let j=m.length-1;j>=0;j--)if(m[j].v[i]!=null)return m[j].v[i];return null},dl=i=>{const a=fv(i),b=lv(i);return a==null||b==null?null:+(b-a).toFixed(1)};
+ h+='<div class="c"><div class="m" style="font-size:13px;margin-bottom:4px">Dernière mesure le '+fd(m[m.length-1].d)+' · touche une ligne pour sa courbe</div>'+ML.map((n,i)=>{const v=lv(i),d=dl(i),o=mo==i;
+  let r='<div class="li" onclick="mo='+(o?-1:i)+';rd()" style="cursor:pointer"><span style="flex:1;font-weight:600">'+n+'</span><b style="font-size:17px">'+(v==null?"–":v+" cm")+'</b><span class="'+(d==null||d==0?"m":d>0?"ok":"dn")+'" style="width:48px;text-align:right;font-weight:700">'+(d==null||m.length<2?"":sgn(d))+'</span><span class="m" style="font-size:18px;width:14px">'+(o?"⌄":"›")+'</span></div>';
+  if(o)r+='<div style="padding:4px 0 8px">'+ch(m.filter(x=>x.v[i]!=null).map(x=>[x.d,x.v[i]]),1)+'</div>';return r}).join("")+'</div>';
+ const z=lv,T=[];
+ if(z(0)!=null&&z(1)!=null&&Math.abs(z(0)-z(1))>=1)T.push("Un bras a "+Math.abs(z(0)-z(1))+" cm de retard : commence par ce côté.");
+ if(z(2)!=null&&z(3)!=null&&Math.abs(z(2)-z(3))>=1.5)T.push("Une cuisse a "+Math.abs(z(2)-z(3))+" cm de retard : commence par ce côté.");
+ const dw=dl(6),dt=Math.max(dl(4)==null?-99:dl(4),dl(5)==null?-99:dl(5));if(dw!=null&&dw>0&&dt>-99&&dw>dt)T.push("Ta taille monte plus vite que tes épaules et ton buste : réduis un peu les calories.");
+ if(T.length)h+='<div class="c"><div class="warn" style="margin:0">'+T.join("<br>")+'</div></div>';
+ return h}
+
+/* ====== Paramètres ====== */
+let stg=0;
+function openStg(){stg=1;anim="sl";rd();$("sc").scrollTop=0}
+function rSettings(){const O=D.o,end=O.end||defEnd();
+ let h='<button class="btn s" style="margin-bottom:8px" onclick="stg=0;anim=\'sr\';rd()">‹ Retour</button><h1>Paramètres</h1>';
+ h+='<div class="c"><h2>Minuteur de repos</h2><div class="m">Il sonne et vibre à la fin du repos, tant que l\'app reste ouverte à l\'écran.</div><div class="li" style="margin-top:6px"><span style="flex:1;font-weight:600">Son</span><button class="chip'+(snd()?" on":"")+'" onclick="setPref(\'evo1snd\','+(!snd())+')">'+(snd()?"Activé":"Coupé")+'</button></div><div class="li"><span style="flex:1;font-weight:600">Vibration</span><button class="chip'+(vib()?" on":"")+'" onclick="setPref(\'evo1vib\','+(!vib())+')">'+(vib()?"Activée":"Coupée")+'</button></div><button class="btn w" style="margin-top:10px" onclick="testAlarm()">Tester l\'alarme</button></div>';
+ h+='<div class="c"><h2>Objectifs</h2><div class="row sp"><span style="font-weight:600">Échéance</span><input type="date" value="'+end+'" onchange="if(this.value){D.o.end=this.value;save();rd()}" style="width:auto"></div>'+((O.hid||[]).length?'<button class="btn s w" style="margin-top:10px" onclick="D.o.hid=[];save();toast(\'Objectifs de base remis\');rd()">Remettre les objectifs de base</button>':"")+'</div>';
+ return h+rData()}
 
 /* ====== Photos ====== */
 function ix(f){const r=indexedDB.open("evoP",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});r.onsuccess=()=>f(r.result)}
@@ -416,10 +455,10 @@ function rObj(){const O=D.o,end=O.end||defEnd(),a=new Date(START+"T12:00"),z=new
  const by=id=>ph.filter(x=>x.id==id)[0],f0=ph.filter(x=>x.pz=="Face").slice(-1)[0],su=by("goal-start"),tu=by("goal-target"),sa=su||f0;
  const slot=(id,lab,p)=>p?'<div onclick="opv(\''+esc(p.id)+'\',1)" style="flex:1;text-align:center;cursor:pointer"><img src="'+esc(p.u)+'" style="width:100%;height:130px;object-fit:contain;background:#000;border-radius:14px;display:block"><div class="m" style="margin-top:6px">'+lab+'</div></div>':'<label style="flex:1;text-align:center;cursor:pointer"><div style="height:130px;border-radius:14px;border:2px dashed var(--bd);display:grid;place-items:center;color:var(--mu);font-weight:700">+ Photo</div><div class="m" style="margin-top:6px">'+lab+'</div><input type="file" accept="image/*" hidden onchange="goalPh(this,\''+id+'\')"></label>';
  let h='<div class="row" style="gap:14px;margin-bottom:8px;align-items:center">'+slot("goal-start","Départ",sa)+'<span class="num ac" style="font-size:26px">→</span>'+slot("goal-target","Objectif",tu)+'</div>';
- h+='<div class="c" style="padding:8px 12px"><div class="row sp"><span style="font-weight:700">Échéance</span><input type="date" value="'+end+'" onchange="if(this.value){D.o.end=this.value;save();rd()}" style="width:auto"></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(tf*100).toFixed(1)+'%"></i></div><div class="m">'+pas+" jours passés · "+(tot-pas)+" restants</div></div>";
+ h+='<div class="c" style="padding:8px 12px"><div class="row sp"><span style="font-weight:700">Échéance</span><span class="m" style="font-weight:700">'+end.slice(8)+"/"+end.slice(5,7)+"/"+end.slice(0,4)+'</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(tf*100).toFixed(1)+'%"></i></div><div class="m">'+pas+" jours passés · "+(tot-pas)+" restants</div></div>";
  h+='<div class="rings">'+r.G.map((g,i)=>{const C=2*Math.PI*36,p=g.p,s=p>=1?["Atteint","var(--ok)"]:p>=tf+.05?["En avance","var(--ok)"]:p>=tf-.1?["Dans les temps","var(--mu)"]:["En retard","var(--dn)"];
   return'<div class="ring" onclick="goalSh('+i+')"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" fill="none" stroke="#2c2c31" stroke-width="9"/><circle cx="44" cy="44" r="36" fill="none" stroke="'+(p>=1?"#4ade80":"#ff6b1a")+'" stroke-width="9"'+(p>0?' stroke-linecap="round"':"")+' stroke-dasharray="'+(p*C).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 44 44)"/><text x="44" y="52" text-anchor="middle" font-size="24" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="#f4f4f5">'+Math.round(p*100)+'%</text></svg><div style="font-weight:700;font-size:14px;margin-top:2px;line-height:1.15">'+esc(g.n)+'</div><div class="m" style="font-size:12px">'+esc(g.v)+'</div><div style="font-size:12px;font-weight:700;color:'+s[1]+'">'+s[0]+'</div></div>'}).join("")+'</div>';
- h+='<button class="btn s w" style="margin-top:8px" onclick="oxForm(1)">+ Ajouter un objectif</button>'+((O.hid||[]).length?'<button class="btn s w" style="margin-top:10px" onclick="D.o.hid=[];save();rd()">Remettre les objectifs de base</button>':"");return h}
+ h+='<button class="btn s w" style="margin-top:8px" onclick="oxForm(1)">+ Ajouter un objectif</button>';return h}
 function stepBtn(k,i,t){const on=(D.o[k]||[])[i];return'<button class="li" onclick="skt(\''+k+'\','+i+')" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer"><span class="ck'+(on?" on":"")+'">'+(on?"✓":"")+'</span><span style="flex:1;font-weight:600">'+esc(t)+'</span></button>'}
 function skt(k,i){D.o[k]=(D.o[k]||[]).slice();D.o[k][i]=D.o[k][i]?0:1;save();rd()}
 function tui(k){const L=ters(k),b=tbest(k);return'<div class="m" style="margin-top:8px">Record : <b style="color:var(--tx)">'+b+'</b> reps · test le 15 du mois</div><div class="row" style="margin-top:10px"><input id="td'+k+'" type="date" value="'+today+'" style="flex:1"><input id="t'+k+'" type="number" inputmode="numeric" placeholder="reps" style="width:96px;text-align:center"></div><button class="btn w" style="margin-top:10px" onclick="ste(\''+k+'\')">Enregistrer le test</button>'+(L.length>1?'<div style="margin-top:8px">'+ch(L.map(x=>[x.d,x.v]))+'</div>':L.length?'<div class="m" style="margin-top:8px">Dernier test : '+L[L.length-1].v+" reps ("+fd(L[L.length-1].d)+")</div>":"")}
@@ -452,7 +491,7 @@ function oxSave(){oxKeep();if(!OX.n.trim()){toast("Donne un nom");return}let q;
 
 /* ====== Stats ====== */
 function wkk(d){const x=new Date(d+"T12:00");x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)}
-function rStats(){return'<div class="seg">'+["Bilan","Durées","Totaux","Données"].map((n,i)=>'<button class="'+(i==sb?"on":"")+'" onclick="sb='+i+';rd()">'+n+'</button>').join("")+'</div>'+[rBilan,rDur,rTot,rData][sb]()}
+function rStats(){return'<div class="seg">'+["Bilan","Durées","Totaux"].map((n,i)=>'<button class="'+(i==sb?"on":"")+'" onclick="sb='+i+';rd()">'+n+'</button>').join("")+'</div>'+[rBilan,rDur,rTot,rData][sb]()}
 function rBilan(){const g=new Date(),f=new Date(g.getFullYear(),g.getMonth()+bm,1,12),a=iso(f),e=iso(new Date(f.getFullYear(),f.getMonth()+1,0,12)),z=e<today?e:today,A=a<START?START:a;let pr=0;const nm={};
  for(let d=new Date(A+"T12:00");iso(d)<=z;d.setDate(d.getDate()+1))if(P(d.getDay()))pr++;
  const fs=D.s.filter(x=>x.d>=A&&x.d<=z&&hasSets(x));D.s.forEach(x=>{if(x.d>=A&&x.d<=z)for(const n in x.e)nm[n]=1});const ks=Object.keys(nm),rc=ks.filter(n=>{const p=b1(n,"0",A),q=b1(n,A,z+"~");return p&&q>p});
@@ -520,19 +559,19 @@ function closeSh(){SH=null;$("ov").style.display="none";$("sh").style.display="n
 /* ====== Navigation ====== */
 const IC=['<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>','<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>','<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'];
 const TN=["Aujourd'hui","Séance","Suivi","Objectifs"];
-function swTab(n){if(n<0||n>3)return;if(n!=tab)anim=n>tab?"sl":"sr";tab=n;if(n==1&&sview=="fin"&&!sdone())sview="ex";try{localStorage.setItem("evo1tab",n)}catch(e){}rd();$("sc").scrollTop=0}
+function swTab(n){if(n<0||n>3)return;stg=0;if(n!=tab)anim=n>tab?"sl":"sr";tab=n;if(n==1&&sview=="fin"&&!sdone())sview="ex";try{localStorage.setItem("evo1tab",n)}catch(e){}rd();$("sc").scrollTop=0}
 (()=>{const sc=$("sc");let sx=0,sy=0,el=null;sc.addEventListener("touchstart",e=>{if(e.touches.length>1){el=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;el=e.target},{passive:true});
  sc.addEventListener("touchend",e=>{if(!el)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;if(el.closest&&el.closest("input,textarea,select,.tw"))return;const d=dx<0?1:-1;
-  if(el.closest&&el.closest("[data-cal]")){cm+=d;anim=d>0?"sl":"sr";rd();return}
+  if(stg)return;if(el.closest&&el.closest("[data-cal]")){cm+=d;anim=d>0?"sl":"sr";rd();return}
   if(tab==1&&(sview=="ex"&&!sdone()||sview=="rev")&&exs().length){go(d);return}
   swTab(tab+d)},{passive:true})})();
 function izf(z){document.documentElement.style.setProperty("--iz",(16/z).toFixed(2)+"px")}
-const LONG=()=>(tab==1&&(sview=="hist"||sview=="prog"));
+const LONG=()=>stg||(tab==1&&(sview=="hist"||sview=="prog"));
 function fit(){try{const sc=$("sc"),v=$("v");v.style.zoom=1;izf(1);if(LONG())return;const av=sc.clientHeight,h=v.offsetHeight;if(h>av&&av>200){const z=Math.max(.85,(av-2)/h);v.style.zoom=z;izf(z)}}catch(e){}}
 window.addEventListener("resize",()=>fit());try{document.fonts.ready.then(()=>fit())}catch(e){}
-function rd(){today=iso(new Date());const html=[rToday,rSession,rSuivi,rGoals][tab]();const a=anim;anim="";
+function rd(){today=iso(new Date());const html=stg?rSettings():[rToday,rSession,rSuivi,rGoals][tab]();const a=anim;anim="";
  $("v").innerHTML=a&&tab!=1?'<div class="'+a+'">'+html+"</div>":html;
- $("nv").innerHTML=TN.map((n,i)=>'<button class="'+(i==tab?"on":"")+'" onclick="'+(i==1&&tab==1?"sview=\'ex\';rd()":"swTab("+i+")")+'"><svg viewBox="0 0 24 24">'+IC[i]+"</svg>"+n+"</button>").join("");
+ $("nv").innerHTML=TN.map((n,i)=>'<button class="'+(i==tab?"on":"")+'" onclick="stg=0;'+(i==1&&tab==1?"sview=\'ex\';rd()":"swTab("+i+")")+'"><svg viewBox="0 0 24 24">'+IC[i]+"</svg>"+n+"</button>").join("");
  if(SH)rdSh();fit()}
 let tch=0;document.addEventListener("touchstart",()=>tch=Date.now(),{passive:true});
 function rdSoft(){const a=document.activeElement;if(Date.now()-tch<900||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){setTimeout(rdSoft,900);return}const st=$("sc").scrollTop;rd();$("sc").scrollTop=st}
@@ -583,7 +622,7 @@ function obDone(){const o=OB;D.cfg=Object.assign(D.cfg||{},{done:true,name:o.nam
  norm();day=P(new Date().getDay())?new Date().getDay():firstDay();ei=-1;save();closeOb();tab=0;rd()}
 
 /* Démarrage */
-const t0=Date.now();function hideSp(){const e=$("sp");if(!e)return;if(Date.now()-t0<1300){setTimeout(hideSp,200);return}e.style.opacity=0;setTimeout(()=>e.remove(),500)}
+const t0=Date.now();function hideSp(){const e=$("sp");if(!e)return;const b=$("spb"),el=Date.now()-t0;if(b)b.style.setProperty("--p",Math.min(100,el/1300*100)+"%");if(el<1300){setTimeout(hideSp,100);return}setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),500)},200)}
 document.addEventListener("change",e=>{if(e.target.id=="impf"&&e.target.files[0])readImp(e.target.files[0])});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 fixH();applySp();rd();lp();if(!D.cfg.done){const e=$("sp");if(e)e.remove();openOb()}else hideSp();
