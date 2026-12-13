@@ -117,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.8";
+const APPV="1.9";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -462,10 +462,10 @@ function checklist(){const g=new Date(),T=P(g.getDay()),it=[];
  if(today>=START){const hd=D.o.hid||[],ms=today.slice(0,7),nd=[];TST.forEach(t=>{if(hd.indexOf(t.b)<0)nd.push(tdn(t.k))});(D.o.x||[]).forEach(q=>{if(q.t=="n")nd.push((q.h||[]).some(x=>x.d.slice(0,7)==ms))});
   const al=nd.length&&nd.every(Boolean);if(nd.length&&(g.getDate()==15||(g.getDate()>15&&!al)))it.push(["Tests des objectifs",al,"swTab(3)"])}
  const mine=D.tk.filter(q=>tkOn(q,today)||(q.r=="n"&&q.d<today&&!tkDone(q,q.d))).sort((a,b)=>((a.t||"99")<(b.t||"99")?-1:1)),all=it.length+mine.length,dn=it.filter(x=>x[1]).length+mine.filter(q=>tkDone(q,q.r=="n"?q.d:today)).length;
- let h='<div class="c"><div class="row sp"><h2 style="margin:0">À faire</h2>'+(all?'<span class="m">'+dn+"/"+all+'</span>':"")+'</div>';
+ let h='<div class="c"><div class="row sp"><h2 style="margin:0">À faire</h2><div class="row" style="gap:10px">'+(all?'<span class="m">'+dn+"/"+all+'</span>':"")+'<button class="arw" style="width:32px;height:32px;font-size:20px;font-weight:700;color:var(--ac)" onclick="tkForm()" aria-label="Ajouter une tâche">+</button></div></div>';
  h+=it.map(x=>'<div class="li" onclick="'+x[2]+'" style="cursor:pointer"><span class="ck'+(x[1]?" on":"")+'">'+(x[1]?"✓":"")+'</span><span style="flex:1;font-weight:600;'+(x[1]?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(x[0])+'</span><span class="m" style="font-size:18px">›</span></div>').join("");
  h+=mine.map(q=>{const d=q.r=="n"?q.d:today,ok=tkDone(q,d),late=q.r=="n"&&q.d<today;return'<div class="li"><span class="ck'+(ok?" on":"")+'" onclick="tkTog(\''+q.id+'\')" style="cursor:pointer">'+(ok?"✓":"")+'</span><span onclick="tkForm(\''+q.id+'\')" style="flex:1;cursor:pointer"><span style="font-weight:600;'+(ok?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(q.n)+'</span>'+(q.t||late?'<span class="m" style="font-size:13px'+(late&&!ok?";color:var(--dn)":"")+'"> · '+(late?"depuis le "+fd(q.d):"")+(late&&q.t?" ":"")+(q.t?q.t:"")+'</span>':"")+'</span></div>'}).join("");
- return h+'<button class="btn s w" style="margin-top:8px;min-height:38px" onclick="tkForm()">+ Ajouter une tâche</button></div>'}
+ return h+(all?"":'<div class="m" style="margin-top:6px">Rien pour aujourd\'hui. Touche + pour ajouter une tâche.</div>')+'</div>'}
 
 /* ====== Rappels automatiques (notifications) ====== */
 const ARL=[["se","Séance du jour","17:00"],["pe","Pesée à jeun","08:00"],["me","Mensurations et photos (le 1er)","09:00"],["te","Tests des objectifs (le 15)","18:00"]];
