@@ -122,6 +122,16 @@ svg.ch{width:100%;height:auto;display:block}
 .ib{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:99px;background:var(--cd);border:1px solid var(--ln);color:var(--mu);padding:0}
 .alert{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r2);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.22);margin-bottom:6px}
 .alert .btn{flex:none;min-height:38px;padding:0 14px;font-size:14px;background:#fbbf24;color:#2a1d05}
+/* Séance */
+.obj{padding:12px 14px}.obj .ot{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 8px}
+.ls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ls .m{font-size:12px;margin-right:2px}.ls i{font-style:normal;font-weight:700;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--cd2)}
+.pips{display:flex;gap:5px}.pips i{width:18px;height:6px;border-radius:99px;background:var(--cd3)}.pips i.dn{background:var(--ok)}.pips i.on{background:var(--ac)}
+.btn.off{opacity:.38}
+.hero.fin .fbadge{width:46px;height:46px;margin:0 auto 10px;border-radius:99px;display:grid;place-items:center;background:var(--ok);color:#06210f;font-size:24px;font-weight:800;animation:pop .45s var(--ease)}
+#rt{background:var(--cd2);border-top:0;box-shadow:0 -1px 0 var(--ln),0 -10px 24px -14px rgba(0,0,0,.9);padding:8px 16px}
+#rt .num{font-size:34px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.kpi>div{background:var(--cd2);border-radius:14px;padding:9px 8px;text-align:center}.kpi b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:800;line-height:1.1}.kpi span{font-size:12px;color:var(--mu);font-weight:600}
+.emp{text-align:center;color:var(--mu);font-size:14px;line-height:1.45;padding:16px 10px}.emp b{display:block;color:var(--tx);font-size:15px;margin-bottom:2px}
 /* Retours visuels (désactivés si l'iPhone demande moins d'animations) */
 .btn:active,.chip:active,.arw:active,.ib:active,.stp button:active{transform:scale(.96)}
 .stt:active,.li[onclick]:active{opacity:.75}
@@ -168,7 +178,7 @@ html{-webkit-text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.14";
+const APPV="1.15";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -292,10 +302,12 @@ function ste(k){const iv=$("t"+k),v=+iv.value,d=$("td"+k).value;if(iv.value===""
  D.o.te[k]=(D.o.te[k]||[]).filter(x=>x.d!=d);const b=tbest(k);D.o.te[k].push({d:d,v:v});save();toast(v>b&&b>0?"🏆 Nouveau record : "+v:"Test enregistré : "+v,v>b&&b>0?"rec":"ok");rd()}
 
 /* ====== Graphique ====== */
-function ch(pts,nl){if(pts.length<2)return'<div class="m" style="padding:10px 0">Pas assez de valeurs sur cette période (2 minimum).</div>';
+let CHN=0;
+function ch(pts,nl){if(pts.length<2)return'<div class="emp"><b>Pas encore de courbe</b>Il faut au moins 2 valeurs sur cette période.</div>';
  const W=340,H=120,p=24,xs=pts.map(q=>+new Date(q[0]+"T12:00")),ys=pts.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys),pp=(b-a)*.18||.5,y0=a-pp,y1=b+pp,lab=pts.length<=8&&!nl;
  const Q=pts.map((q,i)=>[p+(xs[i]-x0)/(x1-x0||1)*(W-2*p),H-p-(q[1]-y0)/(y1-y0)*(H-2*p)]);
- return'<svg class="ch" viewBox="0 0 '+W+' '+H+'"><polyline fill="none" stroke="#ff6b1a" stroke-width="3" stroke-linejoin="round" points="'+Q.map(q=>q.join(",")).join(" ")+'"/>'+Q.map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#ff6b1a"/>'+(lab||i==Q.length-1?'<text x="'+q[0]+'" y="'+(q[1]-10)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#f4f4f5">'+pts[i][1]+'</text>':"")).join("")+'<text x="'+p+'" y="'+(H-6)+'" font-size="12" fill="#a3a3ad">'+fd(pts[0][0])+'</text><text x="'+(W-p)+'" y="'+(H-6)+'" font-size="12" text-anchor="end" fill="#a3a3ad">'+fd(pts[pts.length-1][0])+'</text></svg>'}
+ const gid="g"+(++CHN),yb=H-p;
+ return'<svg class="ch" viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b1a" stop-opacity=".28"/><stop offset="1" stop-color="#ff6b1a" stop-opacity="0"/></linearGradient></defs>'+[p,(p+yb)/2,yb].map(y=>'<line x1="'+p+'" x2="'+(W-p)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.07)" stroke-width="1"/>').join("")+'<polygon fill="url(#'+gid+')" points="'+Q[0][0]+','+yb+' '+Q.map(q=>q.join(",")).join(" ")+' '+Q[Q.length-1][0]+','+yb+'"/><polyline fill="none" stroke="#ff6b1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="'+Q.map(q=>q.join(",")).join(" ")+'"/>'+Q.map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#ff6b1a"/>'+(lab||i==Q.length-1?'<text x="'+q[0]+'" y="'+(q[1]-10)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#f4f4f5">'+pts[i][1]+'</text>':"")).join("")+'<text x="'+p+'" y="'+(H-6)+'" font-size="12" fill="#a3a3ad">'+fd(pts[0][0])+'</text><text x="'+(W-p)+'" y="'+(H-6)+'" font-size="12" text-anchor="end" fill="#a3a3ad">'+fd(pts[pts.length-1][0])+'</text></svg>'}
 function pf(a){const c=new Date();c.setDate(c.getDate()-[7,30,91,182,99999][per]);const cut=iso(c);return a.filter(q=>q[0]>=cut)}
 function pbar(){return'<div class="chips" style="margin-bottom:8px">'+["7 j","30 j","3 mois","6 mois","Tout"].map((n,i)=>'<button class="chip'+(i==per?" on":"")+'" onclick="per='+i+';rd()">'+n+'</button>').join("")+'</div>'}
 
@@ -346,22 +358,22 @@ function rSession(){if(sview=="hist")return rHist();if(sview=="prog")return rPro
  h+='<div class="'+anim+'">';anim="";
  h+='<div class="row sp"><span class="lbl" style="margin:0">'+esc(JR[day])+" · "+(ei+1)+"/"+n+'</span><div class="dots">'+exs().map((x,i)=>'<span class="dot'+(i==ei?" on":cmp(i)?" ok":"")+'"></span>').join("")+'</div>'+(s&&!s.pa&&hasSets(s)?'<button class="chip" style="min-height:30px" onclick="pause()">Pause</button>':"")+'</div>';
  h+='<h1 style="margin:6px 0 2px">'+esc(e[0])+'</h1><div class="m">'+e[1]+"×"+e[2]+(e[3]!=e[2]?"-"+e[3]:"")+(e[5]=="d"?" s":"")+" · repos "+fm(e[4])+'</div>';
- h+='<div class="c" style="margin-top:8px;padding:10px 12px"><div class="row sp" style="align-items:baseline"><span class="lbl ac" style="margin:0">Objectif</span><span class="m" style="font-size:13px">Dernière : '+lt(last(e[0]))+'</span></div><div style="font-weight:700;font-size:16px;margin-top:2px">'+esc(t.x)+'</div>';
+ {const L=last(e[0]);h+='<div class="c obj" style="margin-top:8px"><span class="lbl ac" style="margin:0">Objectif</span><div class="ot">'+esc(t.x)+'</div><div class="ls"><span class="m">Dernière fois</span>'+(L?L.map(q=>'<i>'+(q.w?q.w+"×":"")+q.r+'</i>').join(""):'<span class="m">–</span>')+'</div>'}
  if(/^Développé couché/.test(e[0])&&t.w>0&&!dn.length)h+='<div class="m" style="font-size:13px;margin-top:2px">Échauffement : '+[[.4,8],[.6,5],[.8,3]].map(x=>Math.round(t.w*x[0]*2)/2+"×"+x[1]).join(" · ")+"</div>";
  if(plateau(e[0]))h+='<div class="warn">Plateau : essaie −10 % de charge ou une variante, et vérifie sommeil et calories.</div>';
  if(t.sg&&!dn.length)h+='<div class="row" style="margin-top:8px"><button class="btn" style="flex:1;min-height:38px" onclick="usw('+t.sg[1]+')">Prendre '+t.sg[1]+' kg</button><button class="btn s" style="flex:1;min-height:38px" onclick="usw('+t.sg[0]+')">Garder '+t.sg[0]+' kg</button></div>';
  h+='</div>';
  const stW=e[5]=="c"?1:2.5,stR=e[5]=="d"?5:1;
- h+='<div class="c"><div class="row sp"><span class="lbl" style="margin:0">Série '+Math.min(dn.length+1,e[1])+" / "+e[1]+'</span>'+(dn.length>=e[1]?'<span class="ok" style="font-weight:700;font-size:14px">Terminé ✓</span>':"")+'</div><div class="g2" style="margin-top:6px">';
+ h+='<div class="c"><div class="row sp"><span class="lbl" style="margin:0">Série '+Math.min(dn.length+1,e[1])+" / "+e[1]+'</span>'+(dn.length>=e[1]?'<span class="ok" style="font-weight:700;font-size:14px">Terminé ✓</span>':'<span class="pips">'+Array.from({length:e[1]},(_,i)=>'<i class="'+(i<dn.length?"dn":i==dn.length?"on":"")+'"></i>').join("")+'</span>')+'</div><div class="g2" style="margin-top:6px">';
  if(e[5]!="d")h+='<div><div class="lbl">'+(e[5]=="b"?"Lest (kg)":esc(unit(e)))+'</div><div class="stp"><button onclick="stp(\'iw\',-'+stW+')" aria-label="Moins">−</button><input id="iw" type="number" inputmode="decimal" step="0.5" value="'+w0+'"><button onclick="stp(\'iw\','+stW+')" aria-label="Plus">+</button></div></div>';
  h+='<div'+(e[5]=="d"?' style="grid-column:1/-1"':"")+'><div class="lbl">'+uR+'</div><div class="stp"><button onclick="stp(\'ir\',-'+stR+')" aria-label="Moins">−</button><input id="ir" type="number" inputmode="numeric" value="'+r0+'"><button onclick="stp(\'ir\','+stR+')" aria-label="Plus">+</button></div></div></div>';
  h+='<button class="btn big w" style="margin-top:10px" onclick="val()">Série faite</button>';
  if(dn.length)h+='<div class="chips" style="margin-top:8px">'+dn.map((x,j)=>'<button class="set'+(armSet===j?" arm":"")+'" onclick="tapSet('+j+')">'+(armSet===j?"Supprimer ?":(x.w?x.w+" kg × ":"")+x.r)+'</button>').join("")+'</div><div class="m" style="font-size:12px;margin-top:4px">Touche deux fois une série pour la supprimer</div>';
- h+='</div><div class="row"><button class="btn s" style="flex:1;opacity:'+(ei?1:.4)+'" onclick="go(-1)">‹ Précédent</button><button class="btn s" style="flex:1;opacity:'+(lk||ei>=n-1?.4:1)+'" onclick="go(1)">Suivant ›</button></div></div><div class="row" style="margin-top:8px"><button class="chip" style="flex:1" onclick="sview=\'hist\';hk=-1;rd()">Historique</button><button class="chip" style="flex:1" onclick="sview=\'prog\';rd()">Programme</button></div>';
+ h+='</div><div class="row"><button class="btn s'+(ei?"":" off")+'" style="flex:1" onclick="go(-1)">‹ Précédent</button><button class="btn s'+(lk||ei>=n-1?" off":"")+'" style="flex:1" onclick="go(1)">Suivant ›</button></div></div><div class="row" style="margin-top:8px"><button class="chip" style="flex:1" onclick="sview=\'hist\';hk=-1;rd()">Historique</button><button class="chip" style="flex:1" onclick="sview=\'prog\';rd()">Programme</button></div>';
  return h}
 function rFin(){const s=cur();let v=0,rp=0;for(const n in s.e)s.e[n].forEach(q=>{v+=(q.w||0)*q.r*(isPH(n)?2:1);rp+=q.r});
  const rc=Object.keys(s.e).filter(n=>{const p=b1(n,"0",s.d);return p&&b1(n,s.d,"9")>p}).length;
- return'<div class="c" style="background:linear-gradient(160deg,#2a1206,#151517 60%);border-color:#4a2410;text-align:center;padding:18px 12px"><div class="lbl ac">'+esc(P(day).t)+'</div><h1 style="font-size:32px;margin:4px 0 14px">Séance terminée</h1><div class="g2"><div><div class="num ac" style="font-size:42px">'+(s.t0&&s.t1>s.t0?dur(s.t1-s.t0):"–")+'</div><div class="m">durée</div></div><div><div class="num" style="font-size:42px">'+rp+'</div><div class="m">reps</div></div><div><div class="num" style="font-size:42px">'+Math.round(v)+'</div><div class="m">kg soulevés</div></div><div><div class="num" style="font-size:42px">'+rc+'</div><div class="m">record'+(rc>1?"s":"")+' battu'+(rc>1?"s":"")+'</div></div></div></div><div class="row"><button class="btn s" style="flex:1" onclick="sview=\'hist\';hk=-1;rd()">Historique</button><button class="btn s" style="flex:1" onclick="sview=\'rev\';ei=0;rd()">Revoir</button></div>'}
+ return'<div class="hero fin" style="text-align:center;padding:20px 14px"><div class="fbadge">✓</div><div class="lbl ac">'+esc(P(day).t)+'</div><h1 style="font-size:34px;margin:4px 0 14px">Séance terminée</h1><div class="g2"><div><div class="num ac" style="font-size:42px">'+(s.t0&&s.t1>s.t0?dur(s.t1-s.t0):"–")+'</div><div class="m">durée</div></div><div><div class="num" style="font-size:42px">'+rp+'</div><div class="m">reps</div></div><div><div class="num" style="font-size:42px">'+Math.round(v)+'</div><div class="m">kg soulevés</div></div><div><div class="num" style="font-size:42px">'+rc+'</div><div class="m">record'+(rc>1?"s":"")+' battu'+(rc>1?"s":"")+'</div></div></div></div><div class="row"><button class="btn s" style="flex:1" onclick="sview=\'hist\';hk=-1;rd()">Historique</button><button class="btn s" style="flex:1" onclick="sview=\'rev\';ei=0;rd()">Revoir</button></div>'}
 function b1(n,a,z){let m=0;D.s.forEach(s=>{if(s.d>=a&&s.d<z&&s.e[n])s.e[n].forEach(q=>{const o=q.w?q.w*(1+q.r/30):q.r;if(o>m)m=o})});return m}
 function svol(s){let v=0,r=0,n=0;Object.keys(s.e).forEach(k=>s.e[k].forEach(q=>{n++;r+=q.r;v+=(q.w||0)*q.r*(isPH(k)?2:1)}));return{v,r,n}}
 function rHist(){let h='<button class="btn s" style="margin-bottom:8px" onclick="'+(hk>=0?"hk=-1":"sview=\'ex\'")+';rd()">‹ '+(hk>=0?"Historique":"Séance")+'</button>';
@@ -424,15 +436,17 @@ function rMensOld(){const m=D.m.slice().sort((a,b)=>a.d<b.d?-1:1),f=m[0],v=m.sli
  const z=m[m.length-1].v;h+='<div class="c m">Écart droite/gauche : bras '+(z[0]==null||z[1]==null?"–":Math.abs(z[0]-z[1])+" cm")+' · cuisses '+(z[2]==null||z[3]==null?"–":Math.abs(z[2]-z[3])+" cm")+'<br>Tour de taille : '+(z[6]==null||f.v[6]==null?"–":sgn(+(z[6]-f.v[6]).toFixed(1))+" cm depuis le début")+' (il ne doit pas monter plus vite que les épaules et le buste)</div>';return h}
 function mensForm(){openSh(()=>'<h2>Nouvelle mesure</h2><label class="f">Date<input type="date" id="md" value="'+today+'"></label><div class="g2">'+ML.map((n,i)=>'<label class="f">'+n+' (cm)<input id="m'+i+'" type="number" step="0.5" inputmode="decimal"></label>').join("")+'</div><button class="btn w" style="margin-top:12px" onclick="addM()">Enregistrer</button>')}
 function addM(){const v=ML.map((n,i)=>{const x=$("m"+i).value;return x===""?null:+x}),d=$("md").value;if(!d||v.every(x=>x==null)){toast("Remplis au moins une mesure","err");return}D.m=D.m.filter(x=>x.d!=d);D.m.push({d,v});save();closeSh();toast("Mesures enregistrées","ok");rd()}
-function rExo(){const nm={};D.s.forEach(s=>{for(const n in s.e)if(s.e[n].length)nm[n]=1});const ks=Object.keys(nm).sort();if(!ks.length)return'<div class="c m">Les courbes apparaîtront après ta première séance.</div>';if(!nm[xe])xe=ks[0];
+function rExo(){const nm={};D.s.forEach(s=>{for(const n in s.e)if(s.e[n].length)nm[n]=1});const ks=Object.keys(nm).sort();if(!ks.length)return'<div class="c"><div class="emp"><b>Pas encore d\'exercice suivi</b>Les courbes apparaîtront après ta première séance.</div></div>';if(!nm[xe])xe=ks[0];
  const L=D.s.filter(s=>s.e[xe]&&s.e[xe].length).sort((a,b)=>a.d<b.d?-1:1),pts=L.map(s=>{const q=s.e[xe];let v=xm==0?Math.max(...q.map(x=>x.w||0)):xm==1?Math.max(...q.map(x=>x.r)):q.reduce((t,x)=>t+(x.w||1)*x.r,0);return[s.d,Math.round(v*10)/10]});
- return'<div class="c"><select onchange="xe=this.value;rd()">'+ks.map(n=>'<option'+(n==xe?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select><div class="chips" style="margin:12px 0">'+["Charge max","Reps max","Volume"].map((n,i)=>'<button class="chip'+(i==xm?" on":"")+'" onclick="xm='+i+';rd()">'+n+'</button>').join("")+'</div>'+pbar()+ch(pf(pts))+'</div>'}
+ return'<div class="c"><select onchange="xe=this.value;rd()">'+ks.map(n=>'<option'+(n==xe?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select><div class="chips" style="margin:12px 0">'+["Charge max","Reps max","Volume"].map((n,i)=>'<button class="chip'+(i==xm?" on":"")+'" onclick="xm='+i+';rd()">'+n+'</button>').join("")+'</div>'+exKpi(pts)+pbar()+ch(pf(pts))+'</div>'}
+function exKpi(pts){if(!pts.length)return"";const u=xm==0?" kg":xm==1?" reps":"",v=pts.map(x=>x[1]),b=Math.max(...v),l=v[v.length-1],d=+(l-v[0]).toFixed(1);
+ return'<div class="kpi"><div><b>'+b+u+'</b><span>Record</span></div><div><b>'+l+u+'</b><span>Dernière fois</span></div><div><b class="'+(pts.length<2||d==0?"":d>0?"ok":"dn")+'">'+(pts.length<2?"–":sgn(d)+u)+'</b><span>Depuis le début</span></div></div>'}
 
 /* ====== Suivi simplifié ====== */
 let pwp=0,pws=0,mo=-1;
 function rPoids(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w[n-1];
  let h='<div class="c"><div class="row"><input type="date" id="pd" value="'+today+'" style="flex:1"><input id="pk" type="number" step="0.1" inputmode="decimal" placeholder="kg" style="width:74px;text-align:center"><button class="btn" onclick="addW()">Ajouter</button></div></div>';
- if(!n)return h+'<div class="c m">Pèse-toi une fois par semaine, à jeun.</div>';
+ if(!n)return h+'<div class="c"><div class="emp"><b>Aucune pesée pour l\'instant</b>Pèse-toi une fois par semaine, le matin à jeun.</div></div>';
  h+='<div class="c" style="text-align:center;padding:16px 12px"><div class="num" style="font-size:56px">'+l[1]+' <span style="font-size:24px">kg</span></div>';
  if(n>1){const d0=+(l[1]-w[0][1]).toFixed(1);h+='<div style="font-weight:700;font-size:17px;margin-top:6px">'+sgn(d0)+' kg depuis le début</div>'}
  const f=w.slice(-4);if(f.length>=3){const wk=(f[f.length-1][1]-f[0][1])/((new Date(f[f.length-1][0])-new Date(f[0][0]))/6048e5||1),GO=D.cfg.goal||"masse",CB={masse:[.1,.35],seche:[-.75,-.2],force:[-.15,.15]}[GO]||[-9,9],
@@ -445,7 +459,7 @@ function rPoids(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w
  if(pws)h+='<div class="c" style="margin-top:8px">'+w.slice().reverse().map(q=>'<div class="li"><span style="flex:1;font-weight:600">'+fd(q[0])+'</span><b>'+q[1]+' kg</b><button class="del" onclick="delW(\''+q[0]+'\')" aria-label="Supprimer">✕</button></div>').join("")+'</div>';
  return h}
 function rMens(){const m=D.m.slice().sort((a,b)=>a.d<b.d?-1:1);
- let h='<button class="btn w" style="margin-bottom:8px" onclick="mensForm()">+ Nouvelle mesure</button>';if(!m.length)return h+'<div class="c m">Mesure-toi le 1er de chaque mois, en cm.</div>';
+ let h='<button class="btn w" style="margin-bottom:8px" onclick="mensForm()">+ Nouvelle mesure</button>';if(!m.length)return h+'<div class="c"><div class="emp"><b>Aucune mesure pour l\'instant</b>Mesure-toi le 1er de chaque mois, en cm.</div></div>';
  const fv=i=>{const x=m.find(q=>q.v[i]!=null);return x?x.v[i]:null},lv=i=>{for(let j=m.length-1;j>=0;j--)if(m[j].v[i]!=null)return m[j].v[i];return null},dl=i=>{const a=fv(i),b=lv(i);return a==null||b==null?null:+(b-a).toFixed(1)};
  h+='<div class="c"><div class="m" style="font-size:13px;margin-bottom:4px">Dernière mesure le '+fd(m[m.length-1].d)+' · touche une ligne pour sa courbe</div>'+ML.map((n,i)=>{const v=lv(i),d=dl(i),o=mo==i;
   let r='<div class="li" onclick="mo='+(o?-1:i)+';rd()" style="cursor:pointer"><span style="flex:1;font-weight:600">'+n+'</span><b style="font-size:17px">'+(v==null?"–":v+" cm")+'</b><span class="'+(d==null||d==0?"m":d>0?"ok":"dn")+'" style="width:48px;text-align:right;font-weight:700">'+(d==null||m.length<2?"":sgn(d))+'</span><span class="m" style="font-size:18px;width:14px">'+(o?"⌄":"›")+'</span></div>';
@@ -544,6 +558,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.15",l:["Séance plus lisible : ton objectif en grand, ce que tu as fait la dernière fois, et tes séries en pastilles.","Suivi : record, dernière fois et progression pour chaque exercice, courbes plus claires.","Écran de fin de séance et messages d'accueil des écrans vides retravaillés."]},
  {v:"1.14",l:["Confirmations plus claires : série validée, exercice et séance terminés, nouveaux records et objectifs atteints.","Fenêtres et onglets plus fluides, boutons plus réactifs, champs à corriger signalés en rouge."]},
  {v:"1.13",l:["Accueil plus compact : séance du jour, semaine, objectifs, tâches et calendrier tiennent sur un seul écran."]},
  {v:"1.12",l:["Nouveau look plus premium : couleurs, cartes et boutons plus nets, animations discrètes.","Accueil repensé : la séance du jour en grand, ta semaine en un coup d'œil, et ton poids à côté de tes objectifs."]},
@@ -588,7 +603,7 @@ function rPhotos(){let h='<div class="chips" style="margin-bottom:8px">'+["Face"
  const L=phOf(pz).slice(0,9),S=L.filter(x=>sel.indexOf(x.id)>=0);
  if(S.length==2)h+='<div class="c"><div class="g2">'+S.slice().sort((a,b)=>a.d<b.d?-1:1).map(x=>'<div><img src="'+esc(x.u)+'" style="width:100%;border-radius:14px;display:block"><div class="m" style="text-align:center;margin-top:4px">'+fd(x.d)+'</div></div>').join("")+'</div></div>';
  if(S.length==1)h+='<button class="btn s w" style="margin-bottom:8px" onclick="opv(sel[0])">Agrandir</button>';
- h+=L.length?'<div class="m" style="margin-bottom:8px">Touche deux photos pour les comparer.</div><div class="gp">'+L.map(x=>'<div><img class="'+(sel.indexOf(x.id)>=0?"on":"")+'" src="'+esc(x.u)+'" onclick="tsel(\''+esc(x.id)+'\')"><div class="m" style="text-align:center;font-size:14px">'+fd(x.d)+'</div></div>').join("")+'</div>':'<div class="c m">Aucune photo '+pz.toLowerCase()+' pour l\'instant.</div>';return h}
+ h+=L.length?'<div class="m" style="margin-bottom:8px">Touche deux photos pour les comparer.</div><div class="gp">'+L.map(x=>'<div><img class="'+(sel.indexOf(x.id)>=0?"on":"")+'" src="'+esc(x.u)+'" onclick="tsel(\''+esc(x.id)+'\')"><div class="m" style="text-align:center;font-size:14px">'+fd(x.d)+'</div></div>').join("")+'</div>':'<div class="c"><div class="emp"><b>Aucune photo '+pz.toLowerCase()+' pour l\'instant</b>Ajoute ta première photo ci-dessus. Avec deux photos, tu pourras les comparer côte à côte.</div></div>';return h}
 let pvd=null,pvc=0;
 let pvG=false,pvA="";
 function opv(id,g){pvd=id;pvG=!!g;pvc=0;rpv()}
