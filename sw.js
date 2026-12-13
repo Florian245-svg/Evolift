@@ -1,5 +1,5 @@
 // Evolift : fonctionne hors connexion. Change VERSION à chaque mise à jour.
-const VERSION = "evolift-v5";
+const VERSION = "evolift-v6";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./splash-discipline.jpg", "./splash-constance.jpg", "./splash-excuse.jpg"];
 
 self.addEventListener("install", e => {
@@ -26,4 +26,28 @@ self.addEventListener("fetch", e => {
     fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
       .catch(() => caches.match(req).then(r => r || caches.match("./index.html")))
   );
+});
+
+// Notification de fin de repos envoyée par le serveur (même écran éteint).
+self.addEventListener("push", e => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(data.title || "Evolift", {
+    body: data.body || "Repos terminé",
+    tag: data.tag || "rest",
+    renotify: true,
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    silent: false,
+    data: { url: data.url || "./" }
+  }));
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if ("focus" in c) return c.focus();
+    return self.clients.openWindow(url);
+  }));
 });
