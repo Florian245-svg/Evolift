@@ -87,6 +87,7 @@ nav button.on{color:var(--ac)}
 #pv img{flex:1;min-height:0;width:100%;object-fit:contain}
 #toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--ac);color:var(--on);font:800 19px "Barlow Condensed",sans-serif;text-transform:uppercase;text-align:center;padding:14px;border-radius:18px;z-index:80;display:none;pointer-events:none}
 #sp{position:fixed;inset:0;background:#000 center/contain no-repeat;z-index:100;transition:opacity .5s ease}
+.pushbox{margin-top:14px;padding:16px;border-radius:18px;border:1px solid var(--ac);background:linear-gradient(160deg,#2a1206,#151517 70%);text-align:center}.pushbox b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin-bottom:6px}.pushbox .btn{margin-top:12px}
 #spb{position:absolute;left:20%;right:20%;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;display:block}#spb::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--ac);border-radius:99px;transition:width .2s linear}
 .gp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .gp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:3px solid transparent;display:block}
@@ -117,7 +118,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.10";
+const APPV="1.11";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -407,7 +408,7 @@ async function pEnable(){PST="Activation…";rd();try{const perm=await Notificat
  const reg=await navigator.serviceWorker.ready,{key}=await pCall("/vapid");let sub=await reg.pushManager.getSubscription();
  if(sub){const cur=sub.options&&sub.options.applicationServerKey;if(cur&&btoa(String.fromCharCode(...new Uint8Array(cur))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")!==key){await sub.unsubscribe();sub=null}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b2u(key)});
- await pCall("/subscribe",{device:pDev(),subscription:sub.toJSON()});localStorage.setItem("evo1push","1");pSync(0);PST="";toast("Notifications activées");rd()}catch(e){PST=String(e.message||e);rd()}}
+ await pCall("/subscribe",{device:pDev(),subscription:sub.toJSON()});localStorage.setItem("evo1push","1");pSync(0);PST="";toast("Notifications activées");rd();if($("ob").style.display=="block")rOb()}catch(e){PST=String(e.message||e);toast(PST);rd()}}
 function pDisable(){try{localStorage.setItem("evo1push","0")}catch(e){}pCall("/schedule",{device:pDev(),reminders:[]}).catch(()=>{});PST="";toast("Notifications coupées");rd()}
 function pTest(){pCall("/test",{device:pDev(),app:"Evolift"}).then(r=>toast(r.ok?"Notification envoyée":"Échec : réactive les notifications")).catch(()=>toast("Serveur injoignable"))}
 let prT=null;
@@ -477,6 +478,25 @@ function arUpcoming(){const out=[],now=Date.now();
 function arCard(){return'<div class="c"><h2>Rappels automatiques</h2><div class="m">Une notification à l\'heure choisie (notifications activées au-dessus).</div>'+ARL.map(x=>{const a=arG(x[0]);return'<div class="li"><span style="flex:1;font-weight:600">'+x[1]+'</span><input type="time" value="'+a.t+'" onchange="if(this.value)arSet(\''+x[0]+'\',\'t\',this.value)" style="width:auto;min-height:38px;'+(a.on?"":"opacity:.4")+'"><button class="chip'+(a.on?" on":"")+'" style="min-width:58px" onclick="arSet(\''+x[0]+'\',\'on\','+(a.on?0:1)+')">'+(a.on?"Oui":"Non")+'</button></div>'}).join("")+'</div>'}
 function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.reduce((t,g)=>t+Math.min(1,g.p),0)/n:0,ok=G.filter(g=>g.p>=1).length;
  return'<div class="c" onclick="swTab(3)" style="cursor:pointer;margin:0;display:flex;flex-direction:column"><div class="lbl ac">Objectifs</div><div class="num" style="font-size:44px;margin:4px 0 8px">'+(n?Math.round(p*100)+" %":"–")+'</div><div class="bar" style="height:10px"><i style="width:'+(p*100).toFixed(1)+'%"></i></div><div class="m" style="margin-top:8px;font-size:13px">'+(n?ok+" / "+n+" atteint"+(ok>1?"s":""):"Aucun objectif")+'</div></div>'}
+
+/* ====== Nouveautés (après chaque mise à jour) ====== */
+const NEWS=[
+ {v:"1.11",l:["Ce petit résumé s'affiche après chaque mise à jour.","Active les notifications en un geste dès l'ouverture de l'app."]},
+ {v:"1.9",l:["Accueil : un petit + pour ajouter une tâche."]},
+ {v:"1.8",l:["Accueil : ta progression globale des objectifs à côté de la séance du jour.","Notifications des rappels automatiques (séance, pesée, mensurations, tests) à l'heure que tu choisis dans la roue ⚙️."]},
+ {v:"1.7",l:["Ajoute tes propres tâches sur l'Accueil, avec heure, répétition et notification."]},
+ {v:"1.6",l:["Les mises à jour arrivent plus vite sur ton téléphone."]},
+ {v:"1.5",l:["L'écran reste allumé pendant ta séance pour que le bip de fin de repos sonne."]},
+ {v:"1.4",l:["Notification de fin de repos, même app fermée."]},
+ {v:"1.3",l:["L'objectif de poids s'adapte à ton but : prise de masse, sèche ou force."]},
+ {v:"1.2",l:["L'app s'ouvre toujours sur l'Accueil."]},
+ {v:"1.1",l:["Roue ⚙️ sur l'Accueil : tous les réglages au même endroit.","Suivi du poids et des mensurations plus simple à lire.","Barre de chargement au démarrage et pendant l'import."]}
+];
+const vNum=v=>String(v||"0").split(".").map(Number).reduce((a,n,i)=>a+n/Math.pow(1000,i),0);
+function pushBox(){return pushOk()&&!pOn()?'<div class="pushbox"><b>🔔 Active les notifications</b><div class="m">C\'est le plus important : tu seras prévenu pour ta séance, ta pesée, la fin du repos et tes tâches, même app fermée.</div><button class="btn big w" onclick="pEnable()">Activer les notifications</button><div class="m" style="margin-top:10px;font-size:13px">Tu pourras les activer ou les couper plus tard dans les réglages (roue ⚙️ de l\'Accueil).</div></div>':""}
+function newsCheck(){let seen="";try{seen=localStorage.getItem("evo1seen")||"";localStorage.setItem("evo1seen",APPV)}catch(e){return}
+ if(!D.cfg.done)return;const nw=NEWS.filter(n=>vNum(n.v)>vNum(seen||"1.0"));if(!nw.length)return;
+ setTimeout(()=>openSh(()=>'<h2>Nouveautés</h2><div class="m">Evolift version '+APPV+'</div>'+pushBox()+'<ul style="margin:12px 0 0;padding-left:20px;line-height:1.5">'+nw.map(n=>n.l.map(x=>'<li>'+esc(x)+'</li>').join("")).join("")+'</ul><button class="btn w" style="margin-top:14px" onclick="closeSh()">C\'est noté</button>'),1700)}
 
 /* ====== Paramètres ====== */
 let stg=0;
@@ -688,7 +708,7 @@ function rOb(){const o=OB,i=o.i,dots='<div class="sdots">'+[1,2,3,4,5,6,7].map(n
  else if(i==4)h=dots+'<h1>Ton poids</h1><p>Pour suivre ta progression. Tu peux laisser vide et le faire plus tard.</p><div class="g2"><label class="f">Poids actuel (kg)<input id="obw" type="number" step="0.1" inputmode="decimal" value="'+esc(o.w)+'"></label><label class="f">Poids visé (kg)<input id="obwt" type="number" step="0.5" inputmode="decimal" value="'+esc(o.wt)+'"></label></div><div class="obact"><button class="btn big w" onclick="obN()">Continuer</button></div>';
  else if(i==5)h=dots+'<h1>Tes objectifs</h1><p>Coche ceux qui te motivent. Tu pourras en créer d\'autres.</p>'+GLN.map((n,j)=>{const on=o.gl.indexOf(j+1)>=0;return'<button class="opt'+(on?" on":"")+'" onclick="obR();obG('+(j+1)+')"><span class="ck'+(on?" on":"")+'">'+(on?"✓":"")+'</span><span style="flex:1;font-weight:600">'+n+'</span></button>'}).join("")+'<label class="f">Échéance<input id="obe" type="date" value="'+esc(o.end||defEnd2(o.start))+'"></label><div class="obact"><button class="btn big w" onclick="obN()">Continuer</button></div>';
  else if(i==6)h=dots+'<h1>Écran de démarrage</h1><p>L\'image qui s\'affiche à l\'ouverture de l\'app.</p>'+spGrid(o.sp,"obSp")+'<label class="btn s w" style="margin-top:10px">Choisir ma photo<input type="file" accept="image/*" hidden onchange="spPhoto(this)"></label><div class="obact"><button class="btn big w" onclick="obN()">Continuer</button></div>';
- else h=dots+'<h1>C\'est prêt'+(o.name?", "+esc(o.name):"")+' !</h1>'+(isSA()?'<p>Lance ta première séance depuis l\'onglet Aujourd\'hui.</p>':'<p>Pour l\'avoir comme une vraie app, installe-la sur ton écran d\'accueil :</p><div class="c"><b>iPhone (Safari)</b><div class="m">Bouton de partage, puis « Sur l\'écran d\'accueil », puis « Ajouter ».</div></div><div class="c"><b>Android (Chrome)</b><div class="m">Les trois points en haut à droite, puis « Installer l\'application ».</div></div>')+'<p>Pense à sauvegarder de temps en temps : l\'app te le rappellera.</p><div class="obact"><button class="btn big w" onclick="obDone()">C\'est parti</button></div>';
+ else h=dots+'<h1>C\'est prêt'+(o.name?", "+esc(o.name):"")+' !</h1>'+(isSA()?'<p>Lance ta première séance depuis l\'onglet Aujourd\'hui.</p>':'<p>Pour l\'avoir comme une vraie app, installe-la sur ton écran d\'accueil :</p><div class="c"><b>iPhone (Safari)</b><div class="m">Bouton de partage, puis « Sur l\'écran d\'accueil », puis « Ajouter ».</div></div><div class="c"><b>Android (Chrome)</b><div class="m">Les trois points en haut à droite, puis « Installer l\'application ».</div></div>')+'<p>Pense à sauvegarder de temps en temps : l\'app te le rappellera.</p>'+pushBox()+'<div class="obact"><button class="btn big w" onclick="obDone()">C\'est parti</button></div>';
  $("obi").innerHTML=h;$("ob").scrollTop=0}
 function defEnd2(st){const x=new Date((st||today)+"T12:00");x.setMonth(x.getMonth()+6);return iso(x)}
 function obR(){const g=id=>$(id)?$(id).value:null;const o=OB;if(o.i==1){o.name=(g("obn")||"").trim();o.start=g("obs")||today}if(o.i==4){o.w=g("obw")||"";o.wt=g("obwt")||""}if(o.i==5)o.end=g("obe")||""}
@@ -705,6 +725,6 @@ function obDone(){const o=OB;D.cfg=Object.assign(D.cfg||{},{done:true,name:o.nam
 const t0=Date.now();function hideSp(){const e=$("sp");if(!e)return;const b=$("spb"),el=Date.now()-t0;if(b)b.style.setProperty("--p",Math.min(100,el/1300*100)+"%");if(el<1300){setTimeout(hideSp,100);return}setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),500)},200)}
 document.addEventListener("change",e=>{if(e.target.id=="impf"&&e.target.files[0])readImp(e.target.files[0])});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-fixH();applySp();rd();lp();if(!D.cfg.done){const e=$("sp");if(e)e.remove();openOb()}else hideSp();
+fixH();applySp();rd();lp();newsCheck();if(!D.cfg.done){const e=$("sp");if(e)e.remove();openOb()}else hideSp();
 if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
