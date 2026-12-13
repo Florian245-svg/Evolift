@@ -32,7 +32,7 @@ h2{font:800 18px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;lett
 .btn.s{background:var(--cd2);color:var(--tx)}
 .btn.d{background:var(--dns);color:var(--dn)}
 .btn.w{width:100%}
-.btn.big{min-height:48px;font-size:17px;border-radius:16px;box-shadow:0 10px 24px -10px rgba(255,107,26,.55)}
+.btn.big{min-height:46px;font-size:17px;border-radius:16px;box-shadow:0 10px 24px -10px rgba(255,107,26,.55)}
 .seg{display:flex;gap:2px;padding:3px;background:var(--cd);border:1px solid var(--ln);border-radius:14px;margin-bottom:12px}
 .seg button{flex:1;min-height:38px;border:0;border-radius:11px;background:none;color:var(--mu);font:700 14px Barlow,sans-serif;transition:background .2s var(--ease),color .2s var(--ease)}
 .seg button.on{background:var(--ac);color:var(--on)}
@@ -73,8 +73,8 @@ td:first-child,th:first-child{text-align:left}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 0;margin:10px 0 8px;text-align:center}
 .cal i{display:block;width:22px;height:22px;border-radius:99px;margin:auto}
 .cal span{font-size:11px;color:var(--mu)}
-.cal2{padding:8px 12px;margin-bottom:0}.cal2 .arw{width:36px;height:36px}.cal2 .cal{gap:1px 0;margin:2px 0 3px}.cal2 .cal span{font-size:10.5px;font-weight:700}
-.cal2 .cal i{display:grid;place-items:center;width:24px;height:24px;font-style:normal;font-size:12px;font-weight:700;color:var(--tx)}
+.cal2{padding:8px 12px;margin-bottom:0}.cal2 .arw{width:34px;height:34px}.cal2 .cal{gap:0;margin:4px 0 2px}.cal2 .cal span{font-size:10px;font-weight:700;line-height:1.3}
+.cal2 .cal i{display:grid;place-items:center;width:22px;height:22px;margin:1px auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--tx)}
 .arw{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:99px;background:var(--cd2);border:0;color:var(--tx);font-size:18px;transition:transform .15s var(--ease)}
 .warn{color:#fbbf24;font-weight:600;font-size:13px;margin-top:6px}
 nav{flex:none;display:flex;background:rgba(14,14,16,.9);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--ln);padding:5px 6px 6px}
@@ -104,13 +104,13 @@ svg.ch{width:100%;height:auto;display:block}
 @keyframes sr{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 /* Accueil */
 .eb{font:700 12px/1.2 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
-.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#2a1307 0,#181210 45%,#141416 100%);border:1px solid rgba(255,107,26,.22);border-radius:24px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--sh)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#2a1307 0,#181210 45%,#141416 100%);border:1px solid rgba(255,107,26,.22);border-radius:22px;padding:11px 14px 12px;margin-bottom:6px;box-shadow:var(--sh)}
 .hero::before{content:"";position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,26,.18),transparent 70%);pointer-events:none}
-.hero h1{font-size:clamp(34px,10.5vw,42px);line-height:.95;margin:2px 0 2px}
-.wkr{display:flex;align-items:center;gap:10px;margin:8px 0 10px}.wkn{flex:none;text-align:center;padding-left:10px;border-left:1px solid var(--ln);font-size:11px;font-weight:600;color:var(--mu);line-height:1.2}.wkn b{display:block;font-size:26px;margin-bottom:2px}
+.hero h1{font-size:clamp(32px,9.5vw,38px);line-height:.95;margin:2px 0 1px}
+.wkr{display:flex;align-items:center;gap:10px;margin:7px 0 9px}.wkn{flex:none;text-align:center;padding-left:10px;border-left:1px solid var(--ln);font-size:11px;font-weight:600;color:var(--mu);line-height:1.2}.wkn b{display:block;font-size:26px;margin-bottom:2px}
 .wk{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0;text-align:center}
-.wk span{display:block;font-size:11px;font-weight:700;color:var(--mu2);margin-bottom:3px}
-.wk i{display:grid;place-items:center;width:30px;height:30px;max-width:100%;margin:auto;border-radius:99px;background:rgba(255,255,255,.05);font-style:normal;font-size:13px;font-weight:800;color:var(--mu2)}
+.wk span{display:block;font-size:10.5px;font-weight:700;color:var(--mu2);margin-bottom:2px}
+.wk i{display:grid;place-items:center;width:28px;height:28px;max-width:100%;margin:auto;border-radius:99px;background:rgba(255,255,255,.05);font-style:normal;font-size:13px;font-weight:800;color:var(--mu2)}
 .wk i.pl{background:none;border:1.5px dashed rgba(255,255,255,.22)}
 .wk i.dn{background:var(--ac);color:var(--on)}
 .wk i.ms{background:rgba(248,113,113,.18);color:var(--dn)}
@@ -119,8 +119,8 @@ svg.ch{width:100%;height:auto;display:block}
 .stt{display:flex;flex-direction:column;margin:0;cursor:pointer;padding:10px 12px}
 .stt .sv{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:2px 0 6px}.stt .sv .num{font-size:30px;white-space:nowrap}.stt .sv small{font-size:16px}.stt .sv .m{font-size:12px;text-align:right}
 .ckb{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ok);font-size:16px;padding:12px 14px;border-radius:var(--r2);background:var(--oks)}
-.ib{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:99px;background:var(--cd);border:1px solid var(--ln);color:var(--mu);padding:0}
-.alert{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r2);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.22);margin-bottom:10px}
+.ib{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:99px;background:var(--cd);border:1px solid var(--ln);color:var(--mu);padding:0}
+.alert{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r2);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.22);margin-bottom:6px}
 .alert .btn{flex:none;min-height:38px;padding:0 14px;font-size:14px;background:#fbbf24;color:#2a1d05}
 /* Retours visuels (désactivés si l'iPhone demande moins d'animations) */
 .btn:active,.chip:active,.arw:active,.ib:active,.stp button:active{transform:scale(.96)}
@@ -152,7 +152,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.12";
+const APPV="1.13";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -289,7 +289,7 @@ function checklistOld(){const g=new Date(),T=P(g.getDay()),it=[];
  if(!it.length)return"";const dn=it.filter(x=>x[1]).length;
  return'<div class="c"><div class="row sp"><h2 style="margin:0">À faire</h2><span class="m">'+dn+"/"+it.length+'</span></div>'+it.map(x=>'<div class="li" onclick="'+x[2]+'" style="cursor:pointer"><span class="ck'+(x[1]?" on":"")+'">'+(x[1]?"✓":"")+'</span><span style="flex:1;font-weight:600;'+(x[1]?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(x[0])+'</span><span class="m" style="font-size:18px">›</span></div>').join("")+'</div>'}
 function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.getDay()]+" "+g.getDate()+" "+MN[g.getMonth()];
- let h='<div class="row sp" style="margin:0 0 8px"><div class="row" style="gap:10px"><button class="ib" onclick="openStg()" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><span class="eb">'+ds+'</span></div><button class="chip'+(vacOn()?" on":"")+'" style="'+(vacOn()?"background:var(--bl);border-color:var(--bl);color:#04203f":"")+'" onclick="vtog()">'+(vacOn()?"Fin des vacances":"Vacances")+'</button></div>';
+ let h='<div class="row sp" style="margin:0 0 6px"><div class="row" style="gap:10px"><button class="ib" onclick="openStg()" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><span class="eb">'+ds+'</span></div><button class="chip'+(vacOn()?" on":"")+'" style="'+(vacOn()?"background:var(--bl);border-color:var(--bl);color:#04203f":"")+'" onclick="vtog()">'+(vacOn()?"Fin des vacances":"Vacances")+'</button></div>';
  const s=D.s.find(x=>x.d==today&&x.k==g.getDay());
  /* Semaine en cours (lundi → dimanche) */
  const wk=()=>{const L=["L","M","M","J","V","S","D"],m0=new Date(g.getFullYear(),g.getMonth(),g.getDate()-(g.getDay()+6)%7,12);let c="",pl=0,fa=0;
@@ -302,13 +302,13 @@ function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.get
  else if(vacOn())h+='<div class="lbl" style="color:var(--bl)">Pause</div><h1>En vacances</h1><div class="m">Les séances manquées ne comptent pas. Profite.</div>'+wk();
  else if(T){const mu=T.t.split(" · ")[2];h+='<div class="lbl ac">Séance du jour</div><h1>'+esc(T.t.split(" · ")[1]||T.t)+'</h1><div class="m">'+T.e.length+" exercices"+(mu?" · "+esc(mu):"")+"</div>"+wk()+(dn2(today)?'<div class="ckb">✓ Séance faite. Bien joué.</div>':'<button class="btn big w" onclick="openSession()">'+(s&&hasSets(s)?(s.pa?"Reprendre":"Continuer"):"Commencer")+'</button>')}
  else{let k=1;while(k<8&&!P((g.getDay()+k)%7))k++;const nx=P((g.getDay()+k)%7);h+='<div class="lbl">Aujourd\'hui</div><h1>Jour de repos</h1><div class="m">'+(nx?"Prochaine séance : "+esc(nx.t)+(k==1?" (demain)":" (dans "+k+" jours)"):"Aucune séance au programme")+'</div>'+wk()}
- h+='</div><div class="g2" style="align-items:stretch;margin-bottom:8px">'+goalCard()+wCard()+'</div>'+bkCard()+checklist();
+ h+='</div><div class="g2" style="align-items:stretch;margin-bottom:6px">'+goalCard()+wCard()+'</div>'+bkCard()+checklist();
  const bb=pre?new Date(START+"T12:00"):g,b=new Date(bb.getFullYear(),bb.getMonth()+cm,1,12),y=b.getFullYear(),m=b.getMonth(),N=new Date(y,m+1,0).getDate(),f=(new Date(y,m,1).getDay()+6)%7;let pr=0,fa=0,c="";
  ["L","M","M","J","V","S","D"].forEach(x=>c+='<span style="font-weight:700">'+x+'</span>');for(let i=0;i<f;i++)c+="<div></div>";
  for(let d=1;d<=N;d++){const dt=new Date(y,m,d,12),id=iso(dt),sch=!!P(dt.getDay()),dn=dn2(id);let col,bd="",op=1;
   if(id<START){col="#2c2c31";op=.35}else if(dn){col="var(--ac)";if(sch){pr++;fa++}}else if(sch&&id<today&&isVac(id))col="var(--bl)";else if(sch&&id<today){col="#5a1f1b";pr++}else if(sch){col="transparent";bd="1.5px solid "+(isVac(id)?"var(--bl)":"rgba(255,255,255,.3)")}else col="rgba(255,255,255,.05)";
   c+='<div style="opacity:'+op+'"><i style="background:'+col+";"+(bd?"border:"+bd+";":"")+(id==today?"box-shadow:0 0 0 2px var(--tx);":"")+(dn?"color:var(--on);":"")+'">'+d+"</i></div>"}
- h+='<div class="c cal2" data-cal="1"><div class="row sp"><button class="arw" onclick="cm--;rd()" aria-label="Mois précédent">‹</button><div style="text-align:center"><div class="lbl" style="margin:0;font-size:11px">Assiduité</div><h2 style="margin:0">'+MN[m]+" "+y+'</h2></div><button class="arw" onclick="cm++;rd()" aria-label="Mois suivant">›</button></div><div class="cal">'+c+'</div><div class="row sp"><div class="m" style="font-size:12px"><span class="ac">●</span> faite <span style="color:#c2453c">●</span> manquée <span style="color:var(--bl)">●</span> vacances</div><div style="white-space:nowrap"><span class="num ac" style="font-size:20px">'+(pr?Math.round(fa/pr*100)+" %":"–")+'</span> <span class="m" style="font-size:12px">'+fa+"/"+pr+' séances</span></div></div></div>';
+ h+='<div class="c cal2" data-cal="1"><div class="row sp"><div class="row" style="gap:6px"><button class="arw" onclick="cm--;rd()" aria-label="Mois précédent">‹</button><div style="min-width:0"><div class="lbl" style="margin:0;font-size:10.5px">Assiduité</div><h2 style="margin:0;font-size:17px;white-space:nowrap">'+MN[m]+" "+y+'</h2></div><button class="arw" onclick="cm++;rd()" aria-label="Mois suivant">›</button></div><div style="text-align:right;white-space:nowrap"><span class="num ac" style="font-size:24px">'+(pr?Math.round(fa/pr*100)+" %":"–")+'</span><div class="m" style="font-size:11.5px;line-height:1.1">'+fa+"/"+pr+' séances</div></div></div><div class="cal">'+c+'</div><div class="m" style="font-size:11.5px;text-align:center;line-height:1.2"><span class="ac">●</span> faite <span style="color:#c2453c">●</span> manquée <span style="color:var(--bl)">●</span> vacances</div></div>';
  return h}
 function wCard(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w[n-1],d0=n>1?+(l[1]-w[0][1]).toFixed(1):null;
  return'<div class="c stt" onclick="goSuivi(0)"><div class="lbl">Poids</div><div class="sv"><span class="num">'+(n?l[1]+'<small> kg</small>':"–")+'</span>'+(n&&d0!=null?'<b style="font-size:14px;color:'+(d0>=0?"var(--ok)":"var(--tx)")+'">'+sgn(d0)+' kg</b>':"")+'</div><div class="m" style="font-size:12px;margin-top:auto">'+(n?(d0!=null?"depuis le début":"Pesée du "+fd(l[0])):"Pèse-toi une fois par semaine")+'</div></div>'}
@@ -500,7 +500,7 @@ function checklist(){const g=new Date(),T=P(g.getDay()),it=[];
  if(today>=START){const hd=D.o.hid||[],ms=today.slice(0,7),nd=[];TST.forEach(t=>{if(hd.indexOf(t.b)<0)nd.push(tdn(t.k))});(D.o.x||[]).forEach(q=>{if(q.t=="n")nd.push((q.h||[]).some(x=>x.d.slice(0,7)==ms))});
   const al=nd.length&&nd.every(Boolean);if(nd.length&&(g.getDate()==15||(g.getDate()>15&&!al)))it.push(["Tests des objectifs",al,"swTab(3)"])}
  const mine=D.tk.filter(q=>tkOn(q,today)||(q.r=="n"&&q.d<today&&!tkDone(q,q.d))).sort((a,b)=>((a.t||"99")<(b.t||"99")?-1:1)),all=it.length+mine.length,dn=it.filter(x=>x[1]).length+mine.filter(q=>tkDone(q,q.r=="n"?q.d:today)).length;
- let h='<div class="c" style="padding:10px 14px;margin-bottom:8px"><div class="row sp" style="margin-bottom:2px"><div class="row" style="gap:10px;align-items:baseline"><h2 style="margin:0">À faire</h2>'+(all?'<span class="m" style="font-weight:700;font-size:13px">'+dn+"/"+all+'</span>':"")+'</div><button class="arw" style="width:36px;height:36px;font-size:22px;font-weight:700;color:var(--ac);background:var(--acs)" onclick="tkForm()" aria-label="Ajouter une tâche">+</button></div>';
+ let h='<div class="c" style="padding:8px 14px;margin-bottom:6px"><div class="row sp" style="margin-bottom:2px"><div class="row" style="gap:10px;align-items:baseline"><h2 style="margin:0">À faire</h2>'+(all?'<span class="m" style="font-weight:700;font-size:13px">'+dn+"/"+all+'</span>':"")+'</div><button class="arw" style="width:36px;height:36px;font-size:22px;font-weight:700;color:var(--ac);background:var(--acs)" onclick="tkForm()" aria-label="Ajouter une tâche">+</button></div>';
  h+=it.map(x=>'<div class="li" onclick="'+x[2]+'" style="cursor:pointer"><span class="ck'+(x[1]?" on":"")+'">'+(x[1]?"✓":"")+'</span><span style="flex:1;font-weight:600;'+(x[1]?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(x[0])+'</span><span class="m" style="font-size:18px">›</span></div>').join("");
  h+=mine.map(q=>{const d=q.r=="n"?q.d:today,ok=tkDone(q,d),late=q.r=="n"&&q.d<today;return'<div class="li"><span class="ck'+(ok?" on":"")+'" onclick="tkTog(\''+q.id+'\')" style="cursor:pointer">'+(ok?"✓":"")+'</span><span onclick="tkForm(\''+q.id+'\')" style="flex:1;cursor:pointer"><span style="font-weight:600;'+(ok?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(q.n)+'</span>'+(q.t||late?'<span class="m" style="font-size:13px'+(late&&!ok?";color:var(--dn)":"")+'"> · '+(late?"depuis le "+fd(q.d):"")+(late&&q.t?" ":"")+(q.t?q.t:"")+'</span>':"")+'</span></div>'}).join("");
  return h+(all?"":'<div class="m" style="text-align:center;padding:12px 8px 4px">Rien pour aujourd\'hui.<br>Touche + pour ajouter une tâche.</div>')+'</div>'}
@@ -523,6 +523,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.13",l:["Accueil plus compact : séance du jour, semaine, objectifs, tâches et calendrier tiennent sur un seul écran."]},
  {v:"1.12",l:["Nouveau look plus premium : couleurs, cartes et boutons plus nets, animations discrètes.","Accueil repensé : la séance du jour en grand, ta semaine en un coup d'œil, et ton poids à côté de tes objectifs."]},
  {v:"1.11",l:["Ce petit résumé s'affiche après chaque mise à jour.","Active les notifications en un geste dès l'ouverture de l'app."]},
  {v:"1.9",l:["Accueil : un petit + pour ajouter une tâche."]},
