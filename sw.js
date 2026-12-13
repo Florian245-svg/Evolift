@@ -1,5 +1,5 @@
 // Evolift : fonctionne hors connexion. Change VERSION à chaque mise à jour.
-const VERSION = "evolift-v8";
+const VERSION = "evolift-v9";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./splash-discipline.jpg", "./splash-constance.jpg", "./splash-excuse.jpg"];
 
 self.addEventListener("install", e => {
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   e.respondWith(
-    fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
+    fetch(req.mode === "navigate" || /\.(html|js|webmanifest)$|\/$/.test(url.pathname) ? new Request(req, { cache: "no-cache" }) : req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
       .catch(() => caches.match(req).then(r => r || caches.match("./index.html")))
   );
 });
