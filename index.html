@@ -117,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.5";
+const APPV="1.6";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -266,7 +266,7 @@ function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.get
  else if(vacOn())h+='<h1 style="margin:0 0 6px">En vacances</h1><div class="m">Les séances manquées ne comptent pas. Profite.</div>';
  else if(T){h+='<div class="lbl ac">Séance du jour</div><h1 style="margin:0 0 6px">'+esc(T.t.split(" · ")[1]||T.t)+'</h1><div class="m" style="margin-bottom:10px">'+T.e.length+" exercices</div>"+(dn2(today)?'<div class="row" style="font-weight:700;color:var(--ok);font-size:16px">✓ Séance faite. Bien joué.</div>':'<button class="btn big w" onclick="openSession()">'+(s&&hasSets(s)?(s.pa?"Reprendre la séance":"Continuer la séance"):"Commencer la séance")+'</button>')}
  else{let k=1;while(k<8&&!P((g.getDay()+k)%7))k++;const nx=P((g.getDay()+k)%7);h+='<div class="lbl">Aujourd\'hui</div><h1 style="margin:0 0 6px">Jour de repos</h1><div class="m">'+(nx?"Prochaine séance : "+esc(nx.t)+(k==1?" (demain)":" (dans "+k+" jours)"):"Aucune séance au programme")+'</div>'}
- h+='</div>'+bkCard()+checklist();
+ h+='</div>'+bkCard();
  const bb=pre?new Date(START+"T12:00"):g,b=new Date(bb.getFullYear(),bb.getMonth()+cm,1,12),y=b.getFullYear(),m=b.getMonth(),N=new Date(y,m+1,0).getDate(),f=(new Date(y,m,1).getDay()+6)%7;let pr=0,fa=0,c="";
  ["L","M","M","J","V","S","D"].forEach(x=>c+='<span style="font-weight:700">'+x+'</span>');for(let i=0;i<f;i++)c+="<div></div>";
  for(let d=1;d<=N;d++){const dt=new Date(y,m,d,12),id=iso(dt),sch=!!P(dt.getDay()),dn=dn2(id);let col,bd="",op=1;
