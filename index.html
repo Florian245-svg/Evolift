@@ -117,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.6";
+const APPV="1.7";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -150,7 +150,7 @@ function defProg(){const o={};for(const k in DEFP)o[k]={t:DEFP[k].t,e:DEFP[k].e.
 /* ====== Données ====== */
 let D=null;try{D=JSON.parse(localStorage.getItem("evo1"))}catch(e){}
 if(!D)D={s:[],w:[],m:[]};
-function norm(){D.s=D.s||[];D.w=D.w||[];D.m=D.m||[];D.o=D.o||{};D.st=D.st||{};D.f=D.f||{};D.cfg=D.cfg||{};D.pg=D.pg||{};START=D.cfg.start||"2000-01-01"}
+function norm(){D.s=D.s||[];D.w=D.w||[];D.m=D.m||[];D.o=D.o||{};D.st=D.st||{};D.f=D.f||{};D.cfg=D.cfg||{};D.pg=D.pg||{};D.tk=D.tk||[];START=D.cfg.start||"2000-01-01"}
 norm();
 const P=k=>D.pg[k];
 function save(){D.ts=Date.now();const j=JSON.stringify(D);try{localStorage.setItem("evo1",j);const dd=iso(new Date());if(localStorage.getItem("evo1d")!=dd){localStorage.setItem("evo1d",dd);localStorage.setItem("evo1b",j)}}catch(e){}csy()}
@@ -250,7 +250,7 @@ function pbar(){return'<div class="chips" style="margin-bottom:8px">'+["7 j","30
 
 /* ====== Onglet Aujourd'hui ====== */
 function dn2(d){return D.s.some(s=>{if(s.d!=d||!hasSets(s))return false;if(d!=today)return true;const pp=P(s.k);return !pp||pp.e.every(x=>ok1(s,x))})}
-function checklist(){const g=new Date(),T=P(g.getDay()),it=[];
+function checklistOld(){const g=new Date(),T=P(g.getDay()),it=[];
  if(T&&today>=START)it.push(["Séance : "+(T.t.split(" · ")[1]||T.t),dn2(today),"openSession()"]);
  if(g.getDay()==(D.cfg.wd??2))it.push(["Pesée à jeun",D.w.some(q=>q[0]==today),"goSuivi(0)"]);
  if(g.getDate()==1){it.push(["Mensurations",D.m.some(q=>q.d==today),"goSuivi(1)"]);it.push(["Photos de progression",ph.some(q=>q.d==today),"goSuivi(2)"])}
@@ -266,7 +266,7 @@ function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.get
  else if(vacOn())h+='<h1 style="margin:0 0 6px">En vacances</h1><div class="m">Les séances manquées ne comptent pas. Profite.</div>';
  else if(T){h+='<div class="lbl ac">Séance du jour</div><h1 style="margin:0 0 6px">'+esc(T.t.split(" · ")[1]||T.t)+'</h1><div class="m" style="margin-bottom:10px">'+T.e.length+" exercices</div>"+(dn2(today)?'<div class="row" style="font-weight:700;color:var(--ok);font-size:16px">✓ Séance faite. Bien joué.</div>':'<button class="btn big w" onclick="openSession()">'+(s&&hasSets(s)?(s.pa?"Reprendre la séance":"Continuer la séance"):"Commencer la séance")+'</button>')}
  else{let k=1;while(k<8&&!P((g.getDay()+k)%7))k++;const nx=P((g.getDay()+k)%7);h+='<div class="lbl">Aujourd\'hui</div><h1 style="margin:0 0 6px">Jour de repos</h1><div class="m">'+(nx?"Prochaine séance : "+esc(nx.t)+(k==1?" (demain)":" (dans "+k+" jours)"):"Aucune séance au programme")+'</div>'}
- h+='</div>'+bkCard();
+ h+='</div>'+bkCard()+checklist();
  const bb=pre?new Date(START+"T12:00"):g,b=new Date(bb.getFullYear(),bb.getMonth()+cm,1,12),y=b.getFullYear(),m=b.getMonth(),N=new Date(y,m+1,0).getDate(),f=(new Date(y,m,1).getDay()+6)%7;let pr=0,fa=0,c="";
  ["L","M","M","J","V","S","D"].forEach(x=>c+='<span style="font-weight:700">'+x+'</span>');for(let i=0;i<f;i++)c+="<div></div>";
  for(let d=1;d<=N;d++){const dt=new Date(y,m,d,12),id=iso(dt),sch=!!P(dt.getDay()),dn=dn2(id);let col,bd="",op=1;
@@ -412,25 +412,60 @@ async function pEnable(){PST="Activation…";rd();try{const perm=await Notificat
  const reg=await navigator.serviceWorker.ready,{key}=await pCall("/vapid");let sub=await reg.pushManager.getSubscription();
  if(sub){const cur=sub.options&&sub.options.applicationServerKey;if(cur&&btoa(String.fromCharCode(...new Uint8Array(cur))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")!==key){await sub.unsubscribe();sub=null}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b2u(key)});
- await pCall("/subscribe",{device:pDev(),subscription:sub.toJSON()});localStorage.setItem("evo1push","1");PST="";toast("Notifications activées");rd()}catch(e){PST=String(e.message||e);rd()}}
+ await pCall("/subscribe",{device:pDev(),subscription:sub.toJSON()});localStorage.setItem("evo1push","1");pSync(0);PST="";toast("Notifications activées");rd()}catch(e){PST=String(e.message||e);rd()}}
 function pDisable(){try{localStorage.setItem("evo1push","0")}catch(e){}pCall("/schedule",{device:pDev(),reminders:[]}).catch(()=>{});PST="";toast("Notifications coupées");rd()}
 function pTest(){pCall("/test",{device:pDev(),app:"Evolift"}).then(r=>toast(r.ok?"Notification envoyée":"Échec : réactive les notifications")).catch(()=>toast("Serveur injoignable"))}
 let prT=null;
-function pushRest(){if(!pOn())return;clearTimeout(prT);prT=setTimeout(()=>{const R=RT&&!RT.fired?[{id:"rest",at:RT.end,title:"Repos terminé ⏱️",body:"C'est reparti : série suivante !",url:"./"}]:[];pCall("/schedule",{device:pDev(),reminders:R}).catch(()=>{})},RT?400:0)}
+function pushRest(){pSync(RT?400:0)}
+function pSync(w){if(!pOn())return;clearTimeout(prT);prT=setTimeout(()=>{const R=tkUpcoming();if(RT&&!RT.fired)R.unshift({id:"rest",at:RT.end,title:"Repos terminé ⏱️",body:"C'est reparti : série suivante !",url:"./"});pCall("/schedule",{device:pDev(),reminders:R}).catch(()=>{})},w==null?600:w)}
 function pCard(){const s=pState();let b="";
  if(s=="install")b='<div class="m">Pour recevoir le bip écran éteint, installe Evolift sur ton écran d\'accueil : dans Safari, touche Partager puis « Sur l\'écran d\'accueil ». Ouvre ensuite l\'app depuis l\'icône et reviens ici.</div>';
  else if(s=="unsupported")b='<div class="m">Ton téléphone ne gère pas les notifications. Il faut iOS 16.4 ou plus récent.</div>';
  else if(s=="denied")b='<div class="m">Les notifications sont bloquées. Va dans Réglages › Notifications › Evolift et autorise-les, puis reviens ici.</div><button class="btn w" style="margin-top:10px" onclick="pEnable()">Réessayer</button>';
- else if(s=="on")b='<div class="m">Activées : en secours, une notification arrive à la fin du repos si l\'écran s\'est éteint.</div><button class="btn s w" style="margin-top:10px" onclick="pTest()">Envoyer un test</button><button class="btn s w" style="margin-top:8px" onclick="pDisable()">Couper</button>';
- else b='<div class="m">Reçois une notification à la fin du repos, même écran éteint ou app fermée.</div><button class="btn w" style="margin-top:10px" onclick="pEnable()">Activer les notifications</button>';
- return'<div class="c"><h2>Notification de secours</h2><div class="m" style="margin-bottom:6px">Pendant ta séance, l\'écran reste allumé tout seul pour que le bip sonne.</div>'+b+(PST?'<div class="warn">'+esc(PST)+'</div>':"")+'</div>'}
+ else if(s=="on")b='<div class="m">Activées : tu reçois une notification à l\'heure de tes tâches, et en secours à la fin du repos si l\'écran s\'est éteint.</div><button class="btn s w" style="margin-top:10px" onclick="pTest()">Envoyer un test</button><button class="btn s w" style="margin-top:8px" onclick="pDisable()">Couper</button>';
+ else b='<div class="m">Reçois une notification à l\'heure de tes tâches et à la fin du repos, même app fermée.</div><button class="btn w" style="margin-top:10px" onclick="pEnable()">Activer les notifications</button>';
+ return'<div class="c"><h2>Notifications</h2><div class="m" style="margin-bottom:6px">Pendant ta séance, l\'écran reste allumé tout seul pour que le bip sonne.</div>'+b+(PST?'<div class="warn">'+esc(PST)+'</div>':"")+'</div>'}
 
 /* ====== Écran allumé pendant la séance ====== */
 let WL=null;
 function wkNeed(){if(document.hidden)return false;if(RT&&!RT.fired)return true;if(tab!=1||stg||sview!="ex")return false;const s=cur();return !!s&&hasSets(s)&&!s.pa&&!sdone()}
 function wkl(){try{if(!("wakeLock" in navigator))return;if(wkNeed()){if(!WL){WL=1;navigator.wakeLock.request("screen").then(l=>{WL=l;l.addEventListener("release",()=>{if(WL===l)WL=null})}).catch(()=>{WL=null})}}else if(WL&&WL!==1){const l=WL;WL=null;l.release().catch(()=>{})}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(wkl,300)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTimeout(wkl,300);pSync(1500)}});
+setTimeout(()=>pSync(0),3000);
 setInterval(wkl,5000);
+
+/* ====== Mes tâches ====== */
+const RPN={n:"Une fois",d:"Tous les jours",w:"Chaque semaine",m:"Chaque mois",c:"Jours choisis"};
+function tkOn(q,d){if(!q.d||d<q.d)return false;const x=new Date(d+"T12:00"),s=new Date(q.d+"T12:00");
+ if(q.r=="d")return true;if(q.r=="w")return x.getDay()==s.getDay();if(q.r=="m")return x.getDate()==s.getDate();if(q.r=="c")return(q.wd||[]).indexOf(x.getDay())>=0;return d==q.d}
+const tkDone=(q,d)=>!!(q.dn&&q.dn[d]);
+function tkTog(id){const q=D.tk.find(x=>x.id==id);if(!q)return;const d=q.r=="n"?q.d:today;q.dn=Object.assign({},q.dn||{});if(q.dn[d])delete q.dn[d];else q.dn[d]=1;
+ for(const k in q.dn)if(k<iso(new Date(Date.now()-90*864e5)))delete q.dn[k];save();pSync();rd()}
+let TK={};
+function tkForm(id){const q=id?D.tk.find(x=>x.id==id):null;TK={id:id||"",n:q?q.n:"",d:q?q.d:today,t:q?q.t||"":"",r:q?q.r||"n":"n",wd:q?(q.wd||[]).slice():[],del:0};
+ openSh(()=>'<h2>'+(TK.id?"Modifier la tâche":"Nouvelle tâche")+'</h2><label class="f">Quoi<input id="tkn" value="'+esc(TK.n)+'" placeholder="Acheter de la créatine"></label><div class="g2"><label class="f">'+(TK.r=="n"?"Date":"À partir du")+'<input id="tkd" type="date" value="'+TK.d+'"></label><label class="f">Heure (pour la notification)<input id="tkt" type="time" value="'+TK.t+'"></label></div>'+
+ '<label class="f">Répéter</label><div class="chips" style="margin-top:6px">'+Object.keys(RPN).map(k=>'<button class="chip'+(TK.r==k?" on":"")+'" onclick="tkKeep();TK.r=\''+k+'\';rdSh()">'+RPN[k]+'</button>').join("")+'</div>'+
+ (TK.r=="c"?'<div class="chips" style="margin-top:8px">'+WK.map(k=>'<button class="chip'+(TK.wd.indexOf(k)>=0?" on":"")+'" onclick="tkKeep();tkWd('+k+')">'+JC[k]+'</button>').join("")+'</div>':"")+
+ '<button class="btn w" style="margin-top:14px" onclick="tkSave()">Enregistrer</button>'+(TK.id?'<button class="btn d w" id="tkdl" style="margin-top:10px" onclick="tkDel()">'+(TK.del?"Confirmer la suppression":"Supprimer")+'</button>':""))}
+function tkKeep(){const g=i=>$(i)?$(i).value:"";TK.n=g("tkn");TK.d=g("tkd")||TK.d;TK.t=g("tkt")}
+function tkWd(k){const i=TK.wd.indexOf(k);if(i>=0)TK.wd.splice(i,1);else TK.wd.push(k);rdSh()}
+function tkSave(){tkKeep();const n=TK.n.trim();if(!n){toast("Écris ta tâche");return}if(!TK.d){toast("Choisis une date");return}if(TK.r=="c"&&!TK.wd.length){toast("Choisis au moins un jour");return}
+ const o=TK.id?D.tk.find(x=>x.id==TK.id):null,q={id:TK.id||"t"+Date.now().toString(36),n:n.slice(0,80),d:TK.d,t:TK.t,r:TK.r,wd:TK.r=="c"?TK.wd.slice().sort():[],dn:o?o.dn||{}:{}};
+ D.tk=D.tk.filter(x=>x.id!=q.id).concat([q]);save();pSync();closeSh();toast("Tâche enregistrée");rd()}
+function tkDel(){if(!TK.del){TK.del=1;rdSh();setTimeout(()=>{if(TK.del){TK.del=0;rdSh()}},4000);return}D.tk=D.tk.filter(x=>x.id!=TK.id);save();pSync();closeSh();toast("Tâche supprimée");rd()}
+function tkAt(q,d){if(!q.t)return null;const a=q.t.split(":");const x=new Date(d+"T12:00");x.setHours(+a[0],+a[1]||0,0,0);return x.getTime()}
+function tkUpcoming(){const out=[],now=Date.now();for(let i=0;i<31&&out.length<150;i++){const d=iso(new Date(now+i*864e5));D.tk.forEach(q=>{if(!q.t||!tkOn(q,d)||tkDone(q,d))return;const at=tkAt(q,d);if(at>now)out.push({id:(q.id+"_"+d).slice(0,64),at,title:q.n,body:"C'est l'heure · "+q.t,url:"./"})})}return out.slice(0,150)}
+function checklist(){const g=new Date(),T=P(g.getDay()),it=[];
+ if(T&&today>=START)it.push(["Séance : "+(T.t.split(" · ")[1]||T.t),dn2(today),"openSession()"]);
+ if(g.getDay()==(D.cfg.wd??2))it.push(["Pesée à jeun",D.w.some(q=>q[0]==today),"goSuivi(0)"]);
+ if(g.getDate()==1){it.push(["Mensurations",D.m.some(q=>q.d==today),"goSuivi(1)"]);it.push(["Photos de progression",ph.some(q=>q.d==today),"goSuivi(2)"])}
+ if(today>=START){const hd=D.o.hid||[],ms=today.slice(0,7),nd=[];TST.forEach(t=>{if(hd.indexOf(t.b)<0)nd.push(tdn(t.k))});(D.o.x||[]).forEach(q=>{if(q.t=="n")nd.push((q.h||[]).some(x=>x.d.slice(0,7)==ms))});
+  const al=nd.length&&nd.every(Boolean);if(nd.length&&(g.getDate()==15||(g.getDate()>15&&!al)))it.push(["Tests des objectifs",al,"swTab(3)"])}
+ const mine=D.tk.filter(q=>tkOn(q,today)||(q.r=="n"&&q.d<today&&!tkDone(q,q.d))).sort((a,b)=>((a.t||"99")<(b.t||"99")?-1:1)),all=it.length+mine.length,dn=it.filter(x=>x[1]).length+mine.filter(q=>tkDone(q,q.r=="n"?q.d:today)).length;
+ let h='<div class="c"><div class="row sp"><h2 style="margin:0">À faire</h2>'+(all?'<span class="m">'+dn+"/"+all+'</span>':"")+'</div>';
+ h+=it.map(x=>'<div class="li" onclick="'+x[2]+'" style="cursor:pointer"><span class="ck'+(x[1]?" on":"")+'">'+(x[1]?"✓":"")+'</span><span style="flex:1;font-weight:600;'+(x[1]?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(x[0])+'</span><span class="m" style="font-size:18px">›</span></div>').join("");
+ h+=mine.map(q=>{const d=q.r=="n"?q.d:today,ok=tkDone(q,d),late=q.r=="n"&&q.d<today;return'<div class="li"><span class="ck'+(ok?" on":"")+'" onclick="tkTog(\''+q.id+'\')" style="cursor:pointer">'+(ok?"✓":"")+'</span><span onclick="tkForm(\''+q.id+'\')" style="flex:1;cursor:pointer"><span style="font-weight:600;'+(ok?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(q.n)+'</span>'+(q.t||late?'<span class="m" style="font-size:13px'+(late&&!ok?";color:var(--dn)":"")+'"> · '+(late?"depuis le "+fd(q.d):"")+(late&&q.t?" ":"")+(q.t?q.t:"")+'</span>':"")+'</span></div>'}).join("");
+ return h+'<button class="btn s w" style="margin-top:8px;min-height:38px" onclick="tkForm()">+ Ajouter une tâche</button></div>'}
 
 /* ====== Paramètres ====== */
 let stg=0;
