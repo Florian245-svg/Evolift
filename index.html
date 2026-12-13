@@ -117,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.4";
+const APPV="1.5";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -212,7 +212,7 @@ document.addEventListener("touchstart",unlockAudio,{passive:true,capture:true});
 function beep(){if(snd()&&AC){try{const t=AC.currentTime;[0,.28,.56].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=i==2?1320:880;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.35,t+d+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+.22);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.24)})}catch(e){}}
  if(vib()&&navigator.vibrate){try{navigator.vibrate([350,150,350,150,500])}catch(e){}}}
 function testAlarm(){unlockAudio();setTimeout(beep,60);toast(navigator.vibrate?"Test du son et de la vibration":"Test du son (vibration non gérée ici)")}
-function startRest(sec){RT={end:Date.now()+sec*1000,tot:sec,fired:false};drawRT();pushRest()}
+function startRest(sec){RT={end:Date.now()+sec*1000,tot:sec,fired:false};drawRT();pushRest();wkl()}
 function stopRest(){const had=RT&&!RT.fired;RT=null;drawRT();if(had)pushRest()}
 function addRest(d){if(!RT||RT.fired)return;RT.end+=d*1000;RT.tot=Math.max(RT.tot+d,1);drawRT();pushRest()}
 function drawRT(){const b=$("rt"),was=b.style.display;drawRT0();if(b.style.display!=was)fit()}
@@ -421,9 +421,16 @@ function pCard(){const s=pState();let b="";
  if(s=="install")b='<div class="m">Pour recevoir le bip écran éteint, installe Evolift sur ton écran d\'accueil : dans Safari, touche Partager puis « Sur l\'écran d\'accueil ». Ouvre ensuite l\'app depuis l\'icône et reviens ici.</div>';
  else if(s=="unsupported")b='<div class="m">Ton téléphone ne gère pas les notifications. Il faut iOS 16.4 ou plus récent.</div>';
  else if(s=="denied")b='<div class="m">Les notifications sont bloquées. Va dans Réglages › Notifications › Evolift et autorise-les, puis reviens ici.</div><button class="btn w" style="margin-top:10px" onclick="pEnable()">Réessayer</button>';
- else if(s=="on")b='<div class="m">Activées : à la fin de chaque repos, tu reçois une notification, même écran éteint.</div><button class="btn s w" style="margin-top:10px" onclick="pTest()">Envoyer un test</button><button class="btn s w" style="margin-top:8px" onclick="pDisable()">Couper</button>';
+ else if(s=="on")b='<div class="m">Activées : en secours, une notification arrive à la fin du repos si l\'écran s\'est éteint.</div><button class="btn s w" style="margin-top:10px" onclick="pTest()">Envoyer un test</button><button class="btn s w" style="margin-top:8px" onclick="pDisable()">Couper</button>';
  else b='<div class="m">Reçois une notification à la fin du repos, même écran éteint ou app fermée.</div><button class="btn w" style="margin-top:10px" onclick="pEnable()">Activer les notifications</button>';
- return'<div class="c"><h2>Fin du repos, écran éteint</h2>'+b+(PST?'<div class="warn">'+esc(PST)+'</div>':"")+'</div>'}
+ return'<div class="c"><h2>Notification de secours</h2><div class="m" style="margin-bottom:6px">Pendant ta séance, l\'écran reste allumé tout seul pour que le bip sonne.</div>'+b+(PST?'<div class="warn">'+esc(PST)+'</div>':"")+'</div>'}
+
+/* ====== Écran allumé pendant la séance ====== */
+let WL=null;
+function wkNeed(){if(document.hidden)return false;if(RT&&!RT.fired)return true;if(tab!=1||stg||sview!="ex")return false;const s=cur();return !!s&&hasSets(s)&&!s.pa&&!sdone()}
+function wkl(){try{if(!("wakeLock" in navigator))return;if(wkNeed()){if(!WL){WL=1;navigator.wakeLock.request("screen").then(l=>{WL=l;l.addEventListener("release",()=>{if(WL===l)WL=null})}).catch(()=>{WL=null})}}else if(WL&&WL!==1){const l=WL;WL=null;l.release().catch(()=>{})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(wkl,300)});
+setInterval(wkl,5000);
 
 /* ====== Paramètres ====== */
 let stg=0;
@@ -599,7 +606,7 @@ window.addEventListener("resize",()=>fit());try{document.fonts.ready.then(()=>fi
 function rd(){today=iso(new Date());const html=stg?rSettings():[rToday,rSession,rSuivi,rGoals][tab]();const a=anim;anim="";
  $("v").innerHTML=a&&tab!=1?'<div class="'+a+'">'+html+"</div>":html;
  $("nv").innerHTML=TN.map((n,i)=>'<button class="'+(i==tab?"on":"")+'" onclick="stg=0;'+(i==1&&tab==1?"sview=\'ex\';rd()":"swTab("+i+")")+'"><svg viewBox="0 0 24 24">'+IC[i]+"</svg>"+n+"</button>").join("");
- if(SH)rdSh();fit()}
+ if(SH)rdSh();fit();wkl()}
 let tch=0;document.addEventListener("touchstart",()=>tch=Date.now(),{passive:true});
 function rdSoft(){const a=document.activeElement;if(Date.now()-tch<900||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){setTimeout(rdSoft,900);return}const st=$("sc").scrollTop;rd();$("sc").scrollTop=st}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(new Date())!=today)rdSoft()});
