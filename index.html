@@ -130,6 +130,22 @@ svg.ch{width:100%;height:auto;display:block}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes fd{from{opacity:0}to{opacity:1}}
 @keyframes tdn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+#toast.ok{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--cd3);color:var(--ok);border:1px solid rgba(74,222,128,.3);font-size:17px;padding:10px 18px;border-radius:99px;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);animation:tdc .26s var(--ease)}
+#toast.rec{background:var(--ok);color:#06210f;box-shadow:0 14px 30px -10px rgba(74,222,128,.45);animation:tdn .3s var(--ease),rp .5s .3s var(--ease)}
+#toast.err{background:var(--cd3);color:var(--tx);border:1px solid rgba(248,113,113,.45);box-shadow:0 12px 30px -10px rgba(0,0,0,.8)}
+@keyframes tdc{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes rp{50%{transform:scale(1.03)}}
+#sh.out{animation:shd .18s ease-in forwards}#ov.out{animation:fo .18s ease-in forwards}
+@keyframes shd{to{transform:translateY(70px);opacity:0}}@keyframes fo{to{opacity:0}}
+.bad{border-color:var(--dn)!important;box-shadow:0 0 0 3px var(--dns)!important;animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bar i{transform-origin:left}
+.sl .bar i,.sr .bar i{animation:grow .7s var(--ease) both}@keyframes grow{from{transform:scaleX(0)}}
+button,.chip,.li[onclick],.ring{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html{-webkit-text-size-adjust:100%}
+#sh{max-height:min(88%,calc(var(--vvh,100vh) - 16px))}
+.btn:disabled{opacity:.45;pointer-events:none}
+.chip:not(.on):active,.seg button:not(.on):active{background:var(--cd2)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 #ob{position:fixed;inset:0;z-index:50;display:none;background:radial-gradient(ellipse 130% 60% at 50% 0,#2a1206 0,#09090a 70%),#09090a;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
@@ -152,7 +168,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.13";
+const APPV="1.14";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -165,7 +181,9 @@ const fm=s=>s>=60&&s%60==0?s/60+" min":s+" s";
 const dur=ms=>{const m=Math.max(1,Math.round(ms/60000)),h=Math.floor(m/60);return h?h+" h "+String(m%60).padStart(2,"0"):m+" min"};
 const dts=d=>{const x=new Date(d+"T12:00");return JC[x.getDay()]+". "+x.getDate()+" "+MN[x.getMonth()]};
 const sgn=v=>(v>=0?"+":"")+v;
-let tt;function toast(m){const b=$("toast");b.textContent=m;b.style.display="block";clearTimeout(tt);tt=setTimeout(()=>b.style.display="none",2800)}
+/* Messages temporaires : orange (info), vert "ok" (réussi), vert "rec" (record, objectif : prioritaire), "err" (à corriger) */
+let tt,tP=0,tU=0;function toast(m,k){const b=$("toast"),pr=k=="rec"?2:1,n=Date.now();if(pr<tP&&n<tU)return;tP=pr;tU=n+(pr>1?2200:0);b.textContent=m;b.className=k||"";b.style.display="none";void b.offsetWidth;b.style.display="block";clearTimeout(tt);tt=setTimeout(()=>b.style.display="none",k=="ok"?1800:2800)}
+function bad(id,msg){const f=$(id);if(f){f.classList.remove("bad");void f.offsetWidth;f.classList.add("bad");f.focus();f.addEventListener("input",()=>f.classList.remove("bad"),{once:true})}toast(msg,"err")}
 
 /* ====== Programme par défaut ======
    exercice = [nom, séries, reps min, reps max, repos (s), type c=charge b=poids du corps d=durée, palier kg, par haltère] */
@@ -183,7 +201,9 @@ if(!D)D={s:[],w:[],m:[]};
 function norm(){D.s=D.s||[];D.w=D.w||[];D.m=D.m||[];D.o=D.o||{};D.st=D.st||{};D.f=D.f||{};D.cfg=D.cfg||{};D.pg=D.pg||{};D.tk=D.tk||[];START=D.cfg.start||"2000-01-01"}
 norm();
 const P=k=>D.pg[k];
-function save(){D.ts=Date.now();const j=JSON.stringify(D);try{localStorage.setItem("evo1",j);const dd=iso(new Date());if(localStorage.getItem("evo1d")!=dd){localStorage.setItem("evo1d",dd);localStorage.setItem("evo1b",j)}}catch(e){}csy()}
+function goalChk(){try{const G=goals().G.filter(g=>g.p>=1).map(g=>g.n);if(GOK){const nw=G.filter(n=>GOK.indexOf(n)<0);if(nw.length)setTimeout(()=>toast("🎯 Objectif atteint : "+nw[0],"rec"),0)}GOK=G}catch(e){}}
+let GOK=null;
+function save(){D.ts=Date.now();setTimeout(goalChk,0);const j=JSON.stringify(D);try{localStorage.setItem("evo1",j);const dd=iso(new Date());if(localStorage.getItem("evo1d")!=dd){localStorage.setItem("evo1d",dd);localStorage.setItem("evo1b",j)}}catch(e){}csy()}
 
 /* ====== État de l'interface ====== */
 let tab=0,anim="",sview="ex",day=P(new Date().getDay())?new Date().getDay():firstDay(),ei=-1,hk=-1,cm=0,bm=0,sub=0,seg=0,sb=0,per=4,mi=0,xe="",xm=0,pz="Face",sel=[],ph=[],cph=[],armSet=-1,gi=-1,dk=0;
@@ -214,16 +234,17 @@ function tg(e){const n=e[0],S=e[1],a=e[2],b=e[3],ty=e[5],inc=e[6]||1,u=unit(e),l
 function lt(l){return l?l.map(s=>(s.w?s.w+"×":"")+s.r).join(" · "):"–"}
 function sc1(s){return s.reduce((t,q)=>t+(q.w||1)*q.r,0)}
 function plateau(n){const l=D.s.filter(x=>x.e[n]&&x.e[n].length).sort((a,b)=>a.d<b.d?1:-1).map(x=>sc1(x.e[n]));return l.length>3&&l[0]<=l[3]&&l[1]<=l[3]&&l[2]<=l[3]}
-function go(d){const n=exs().length;if(d>0){if(ei>=n-1)return;if(!cmp(ei)){toast("Termine tes séries d'abord");return}}else if(ei<=0)return;ei+=d;armSet=-1;anim=d>0?"sl":"sr";rd();$("sc").scrollTop=0}
+function go(d){const n=exs().length;if(d>0){if(ei>=n-1)return;if(!cmp(ei)){toast("Termine tes séries d'abord","err");return}}else if(ei<=0)return;ei+=d;armSet=-1;anim=d>0?"sl":"sr";rd();$("sc").scrollTop=0}
 function stp(id,d){const x=$(id);if(!x)return;const v=Math.max(0,Math.round(((+x.value||0)+d)*10)/10);x.value=v}
-function val(){const e=ex(ei);if(!e)return;const r=+$("ir").value,w=$("iw")?+$("iw").value:0;if(!r){toast("Indique tes reps");return}
+function val(){const e=ex(ei);if(!e)return;const r=+$("ir").value,w=$("iw")?+$("iw").value:0;if(!r){bad("ir","Indique tes reps");return}
  let s=cur();if(!s){s={d:today,k:day,e:{}};D.s.push(s)}
  if(s.pa)resume(true);
  const now=Date.now();if(!s.t0)s.t0=now-60000;s.t1=now;
  let pw=0,p1=0;D.s.forEach(x=>{if(x!==s&&x.e[e[0]])x.e[e[0]].forEach(q=>{pw=Math.max(pw,q.w||0);p1=Math.max(p1,q.w?q.w*(1+q.r/30):q.r)})});
  (s.e[e[0]]=s.e[e[0]]||[]).push({r:r,w:w});save();
- const o=w?w*(1+r/30):r;if(p1&&w>pw)toast("Nouvelle charge : "+w+" kg");else if(p1&&o>p1)toast("Record battu : "+e[0]);
- if(sdone()){stopRest();sview="fin";rd();$("sc").scrollTop=0;return}
+ const o=w?w*(1+r/30):r;if(p1&&w>pw)toast("🏆 Nouvelle charge : "+w+" kg","rec");else if(p1&&o>p1)toast("🏆 Record battu : "+e[0],"rec");
+ if(sdone()){stopRest();sview="fin";rd();$("sc").scrollTop=0;toast("Séance terminée 💪","rec");return}
+ {const nS=s.e[e[0]].length;toast(cmp(ei)?"✓ Exercice terminé":"✓ Série "+Math.min(nS,e[1])+"/"+e[1]+" validée","ok")}
  startRest(e[4]);armSet=-1;
  if(cmp(ei)&&ei<exs().length-1){const ie=ei,dd=day;rd();setTimeout(()=>{if(tab==1&&sview=="ex"&&day==dd&&ei==ie&&cmp(ie)){ei=ie+1;anim="sl";rd();$("sc").scrollTop=0}},900)}else rd()}
 function tapSet(j){if(armSet!==j){armSet=j;rd();setTimeout(()=>{if(armSet===j){armSet=-1;rd()}},3000);return}const s=cur(),e=ex(ei);s.e[e[0]].splice(j,1);armSet=-1;save();toast("Série supprimée");rd()}
@@ -259,7 +280,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RT)drawRT
 /* ====== Vacances ====== */
 function isVac(id){return(D.o.vp||[]).some(p=>id>=p[0]&&(!p[1]||id<=p[1]))}
 function vacOn(){const v=D.o.vp||[];return v.length&&!v[v.length-1][1]}
-function vtog(){const v=(D.o.vp||[]).map(p=>p.slice());if(vacOn()){const l=v[v.length-1],y=iso(new Date(new Date(today+"T12:00").getTime()-864e5));if(y<l[0])v.pop();else l[1]=y;toast("Vacances terminées")}else{v.push([today,null]);toast("Mode vacances activé")}D.o.vp=v;save();rd()}
+function vtog(){const v=(D.o.vp||[]).map(p=>p.slice());if(vacOn()){const l=v[v.length-1],y=iso(new Date(new Date(today+"T12:00").getTime()-864e5));if(y<l[0])v.pop();else l[1]=y;toast("Vacances terminées","ok")}else{v.push([today,null]);toast("Mode vacances activé","ok")}D.o.vp=v;save();rd()}
 
 /* ====== Tests (pompes, tractions) ====== */
 const TST=[{k:"po",n:"pompes",b:2},{k:"tr",n:"tractions",b:1}];
@@ -268,7 +289,7 @@ function tbest(k){return Math.max(0,...ters(k).map(x=>x.v))}
 function tdn(k){return ters(k).some(x=>x.d.slice(0,7)==today.slice(0,7))}
 function tb0(k){const t=ters(k);if(D.o.tb&&D.o.tb[k]!=null)return D.o.tb[k];if(!t.length)return null;return t[0].v}
 function ste(k){const iv=$("t"+k),v=+iv.value,d=$("td"+k).value;if(iv.value===""||!(v>=0)||!d)return;D.o.te=D.o.te||{};D.o.tb=D.o.tb||{};if(D.o.tb[k]==null){const b0=tb0(k);D.o.tb[k]=b0==null?v:b0}
- D.o.te[k]=(D.o.te[k]||[]).filter(x=>x.d!=d);const b=tbest(k);D.o.te[k].push({d:d,v:v});save();toast(v>b&&b>0?"Nouveau record : "+v:"Test enregistré : "+v);rd()}
+ D.o.te[k]=(D.o.te[k]||[]).filter(x=>x.d!=d);const b=tbest(k);D.o.te[k].push({d:d,v:v});save();toast(v>b&&b>0?"🏆 Nouveau record : "+v:"Test enregistré : "+v,v>b&&b>0?"rec":"ok");rd()}
 
 /* ====== Graphique ====== */
 function ch(pts,nl){if(pts.length<2)return'<div class="m" style="padding:10px 0">Pas assez de valeurs sur cette période (2 minimum).</div>';
@@ -365,7 +386,7 @@ function rProg(){let h='<button class="btn s" style="margin-bottom:8px" onclick=
 function mvEx(k,i,d){const a=P(k).e,j=i+d;[a[i],a[j]]=[a[j],a[i]];save();rd()}
 function addDay(k){D.pg[k]={t:JR[k]+" · nouvelle séance",e:[]};save();rd();editDay(k)}
 function resetProg(){openSh(()=>'<h2>Changer de programme</h2><div class="m">Ton programme actuel sera remplacé. Ton historique de séances est conservé.</div><button class="opt" onclick="setProg(pplProg(false))"><span style="flex:1"><b>PPL 3 jours</b><div class="m">Lundi push, mercredi pull, vendredi legs</div></span></button><button class="opt" onclick="setProg(pplProg(true))"><span style="flex:1"><b>PPL 6 jours</b><div class="m">Push, pull, legs, deux fois par semaine</div></span></button><button class="opt" onclick="setProg({})"><span style="flex:1"><b>Programme vide</b><div class="m">Tu ajoutes tes jours et tes exercices toi-même</div></span></button>')}
-function setProg(p){D.pg=p;day=P(new Date().getDay())?new Date().getDay():firstDay();ei=-1;save();closeSh();toast("Programme mis à jour");rd()}
+function setProg(p){D.pg=p;day=P(new Date().getDay())?new Date().getDay():firstDay();ei=-1;save();closeSh();toast("Programme mis à jour","ok");rd()}
 function editDay(k){const p=P(k);openSh(()=>'<h2>'+JR[k]+'</h2><label class="f">Nom de la séance<input id="dfo" value="'+esc(p.t.split(" · ")[1]||"")+'" placeholder="pecs, épaules"></label><button class="btn w" style="margin-top:10px" onclick="saveDay('+k+')">Enregistrer</button><button class="btn d w" id="ddl" style="margin-top:10px" onclick="delDay('+k+')">Supprimer ce jour</button>')}
 function saveDay(k){const v=$("dfo").value.trim();P(k).t=JR[k]+(v?" · "+v:"");save();closeSh();rd()}
 let dda=0;function delDay(k){if(!dda){dda=1;$("ddl").textContent="Confirmer la suppression";setTimeout(()=>dda=0,4000);return}dda=0;delete D.pg[k];if(day==k)day=firstDay();save();closeSh();toast("Jour supprimé");rd()}
@@ -377,9 +398,9 @@ function editEx(k,i){const e=i>=0?P(k).e[i]:["",3,8,12,90,"c",1,0];EE={k,i,ty:e[
  (ty=="c"?'<div class="g2"><label class="f">Palier de progression (kg)<input id="ei" type="number" inputmode="decimal" step="0.5" value="'+(EE.inc!=null?EE.inc:(e[6]||1))+'"></label><label class="f">Charge<button class="chip'+(EE.ph?" on":"")+'" style="width:100%;margin-top:6px;min-height:52px" onclick="keepEx();EE.ph=!EE.ph;rdSh()">'+(EE.ph?"Par haltère":"Totale")+'</button></label></div>':"")+
  '<button class="btn w" style="margin-top:12px" onclick="saveEx()">Enregistrer</button>'+(i>=0?'<button class="btn d w" id="edl" style="margin-top:10px" onclick="delEx()">Retirer du programme</button><div class="m" style="margin-top:8px;font-size:14px">Ton historique pour cet exercice est conservé.</div>':"")})}
 function keepEx(){const g=id=>$(id)?$(id).value:null;EE.n=g("en");EE.s=g("es");EE.r=g("er");EE.a=g("ea");EE.b=g("eb");if($("ei"))EE.inc=g("ei")}
-function saveEx(){keepEx();const n=(EE.n||"").trim();if(!n){toast("Donne un nom");return}const s=Math.max(1,+EE.s||3),a=Math.max(1,+EE.a||8),b=Math.max(a,+EE.b||a),r=Math.max(0,+EE.r||60),inc=EE.ty=="c"?Math.max(.5,+EE.inc||1):0;
+function saveEx(){keepEx();const n=(EE.n||"").trim();if(!n){toast("Donne un nom","err");return}const s=Math.max(1,+EE.s||3),a=Math.max(1,+EE.a||8),b=Math.max(a,+EE.b||a),r=Math.max(0,+EE.r||60),inc=EE.ty=="c"?Math.max(.5,+EE.inc||1):0;
  const ne=[n,s,a,b,r,EE.ty,inc,EE.ty=="c"&&EE.ph?1:0],L=P(EE.k).e;
- if(EE.i>=0){const old=L[EE.i][0];if(old!=n)renEx(old,n);L[EE.i]=ne}else L.push(ne);save();closeSh();toast("Exercice enregistré");rd()}
+ if(EE.i>=0){const old=L[EE.i][0];if(old!=n)renEx(old,n);L[EE.i]=ne}else L.push(ne);save();closeSh();toast("Exercice enregistré","ok");rd()}
 function renEx(o,n){let c=0;Object.values(D.pg).forEach(p=>p.e.forEach(e=>{if(e[0]==o)c++}));if(c>1)return;D.s.forEach(s=>{if(s.e[o]){s.e[n]=(s.e[n]||[]).concat(s.e[o]);delete s.e[o]}});if(D.st[o]!=null){D.st[n]=D.st[o];delete D.st[o]}}
 let eda=0;function delEx(){if(!eda){eda=1;$("edl").textContent="Confirmer";setTimeout(()=>eda=0,4000);return}eda=0;P(EE.k).e.splice(EE.i,1);ei=-1;save();closeSh();rd()}
 
@@ -393,7 +414,7 @@ function rPoidsOld(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,
    const f=w.slice(-4);if(f.length>=3){const wk=(f[f.length-1][1]-f[0][1])/((new Date(f[f.length-1][0])-new Date(f[0][0]))/6048e5||1);const GO=D.cfg.goal||"masse",CB={masse:["prise de masse : +0,1 à +0,25",.1,.35],seche:["sèche : −0,25 à −0,75",-.75,-.2],force:["force : stable, ±0,15",-.15,.15]}[GO]||["",-9,9];h+='<div class="m" style="margin-top:10px">Rythme récent : <b style="color:var(--tx)">'+sgn(+wk.toFixed(2))+' kg/semaine</b> (cible '+CB[0]+')</div>'+(wk<CB[1]?'<div class="warn">'+(GO=="seche"?"Tu perds vite : mange un peu plus pour garder ton muscle.":"Tu es sous la cible : ajoute un peu de nourriture chaque jour.")+'</div>':wk>CB[2]?'<div class="warn">'+(GO=="masse"?"Tu prends vite : réduis un peu pour limiter le gras.":"Tu es au-dessus de la cible : réduis un peu les portions.")+'</div>':"")}}
   h+='</div><div class="c">'+pbar()+ch(pf(w))+'</div><div class="c">'+w.slice().reverse().slice(0,3).map(q=>'<div class="li"><span style="flex:1;font-weight:600">'+fd(q[0])+'</span><b>'+q[1]+' kg</b><button class="del" onclick="delW(\''+q[0]+'\')" aria-label="Supprimer">✕</button></div>').join("")+'</div>'}
  return h}
-function addW(){const k=+$("pk").value,d=$("pd").value;if(!k||!d){toast("Entre ton poids");return}D.w=D.w.filter(q=>q[0]!=d);D.w.push([d,k]);save();toast("Pesée ajoutée");rd()}
+function addW(){const k=+$("pk").value,d=$("pd").value;if(!k||!d){bad("pk","Entre ton poids");return}D.w=D.w.filter(q=>q[0]!=d);D.w.push([d,k]);save();toast("Pesée ajoutée","ok");rd()}
 function delW(d){D.w=D.w.filter(q=>q[0]!=d);save();rd()}
 function rMensOld(){const m=D.m.slice().sort((a,b)=>a.d<b.d?-1:1),f=m[0],v=m.slice(-3);
  let h='<button class="btn w" style="margin-bottom:8px" onclick="mensForm()">+ Nouvelle mesure</button>';if(!m.length)return h+'<div class="c m">Mesure-toi le 1er de chaque mois, en cm.</div>';
@@ -402,7 +423,7 @@ function rMensOld(){const m=D.m.slice().sort((a,b)=>a.d<b.d?-1:1),f=m[0],v=m.sli
  h+='<div class="c"><select onchange="mi=+this.value;rd()" style="margin-bottom:6px">'+ML.map((n,i)=>'<option value="'+i+'"'+(i==mi?" selected":"")+'>Courbe : '+n+'</option>').join("")+'</select>'+ch(pts)+'</div>';
  const z=m[m.length-1].v;h+='<div class="c m">Écart droite/gauche : bras '+(z[0]==null||z[1]==null?"–":Math.abs(z[0]-z[1])+" cm")+' · cuisses '+(z[2]==null||z[3]==null?"–":Math.abs(z[2]-z[3])+" cm")+'<br>Tour de taille : '+(z[6]==null||f.v[6]==null?"–":sgn(+(z[6]-f.v[6]).toFixed(1))+" cm depuis le début")+' (il ne doit pas monter plus vite que les épaules et le buste)</div>';return h}
 function mensForm(){openSh(()=>'<h2>Nouvelle mesure</h2><label class="f">Date<input type="date" id="md" value="'+today+'"></label><div class="g2">'+ML.map((n,i)=>'<label class="f">'+n+' (cm)<input id="m'+i+'" type="number" step="0.5" inputmode="decimal"></label>').join("")+'</div><button class="btn w" style="margin-top:12px" onclick="addM()">Enregistrer</button>')}
-function addM(){const v=ML.map((n,i)=>{const x=$("m"+i).value;return x===""?null:+x}),d=$("md").value;if(!d||v.every(x=>x==null)){toast("Remplis au moins une mesure");return}D.m=D.m.filter(x=>x.d!=d);D.m.push({d,v});save();closeSh();toast("Mesures enregistrées");rd()}
+function addM(){const v=ML.map((n,i)=>{const x=$("m"+i).value;return x===""?null:+x}),d=$("md").value;if(!d||v.every(x=>x==null)){toast("Remplis au moins une mesure","err");return}D.m=D.m.filter(x=>x.d!=d);D.m.push({d,v});save();closeSh();toast("Mesures enregistrées","ok");rd()}
 function rExo(){const nm={};D.s.forEach(s=>{for(const n in s.e)if(s.e[n].length)nm[n]=1});const ks=Object.keys(nm).sort();if(!ks.length)return'<div class="c m">Les courbes apparaîtront après ta première séance.</div>';if(!nm[xe])xe=ks[0];
  const L=D.s.filter(s=>s.e[xe]&&s.e[xe].length).sort((a,b)=>a.d<b.d?-1:1),pts=L.map(s=>{const q=s.e[xe];let v=xm==0?Math.max(...q.map(x=>x.w||0)):xm==1?Math.max(...q.map(x=>x.r)):q.reduce((t,x)=>t+(x.w||1)*x.r,0);return[s.d,Math.round(v*10)/10]});
  return'<div class="c"><select onchange="xe=this.value;rd()">'+ks.map(n=>'<option'+(n==xe?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select><div class="chips" style="margin:12px 0">'+["Charge max","Reps max","Volume"].map((n,i)=>'<button class="chip'+(i==xm?" on":"")+'" onclick="xm='+i+';rd()">'+n+'</button>').join("")+'</div>'+pbar()+ch(pf(pts))+'</div>'}
@@ -450,9 +471,9 @@ async function pEnable(){PST="Activation…";rd();try{const perm=await Notificat
  const reg=await navigator.serviceWorker.ready,{key}=await pCall("/vapid");let sub=await reg.pushManager.getSubscription();
  if(sub){const cur=sub.options&&sub.options.applicationServerKey;if(cur&&btoa(String.fromCharCode(...new Uint8Array(cur))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")!==key){await sub.unsubscribe();sub=null}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b2u(key)});
- await pCall("/subscribe",{device:pDev(),subscription:sub.toJSON()});localStorage.setItem("evo1push","1");pSync(0);PST="";toast("Notifications activées");rd();if($("ob").style.display=="block")rOb()}catch(e){PST=String(e.message||e);toast(PST);rd()}}
+ await pCall("/subscribe",{device:pDev(),subscription:sub.toJSON()});localStorage.setItem("evo1push","1");pSync(0);PST="";toast("Notifications activées","ok");rd();if($("ob").style.display=="block")rOb()}catch(e){PST=String(e.message||e);toast(PST);rd()}}
 function pDisable(){try{localStorage.setItem("evo1push","0")}catch(e){}pCall("/schedule",{device:pDev(),reminders:[]}).catch(()=>{});PST="";toast("Notifications coupées");rd()}
-function pTest(){pCall("/test",{device:pDev(),app:"Evolift"}).then(r=>toast(r.ok?"Notification envoyée":"Échec : réactive les notifications")).catch(()=>toast("Serveur injoignable"))}
+function pTest(){pCall("/test",{device:pDev(),app:"Evolift"}).then(r=>toast(r.ok?"Notification envoyée":"Échec : réactive les notifications")).catch(()=>toast("Serveur injoignable","err"))}
 let prT=null;
 function pushRest(){pSync(RT?400:0)}
 function pSync(w){if(!pOn())return;clearTimeout(prT);prT=setTimeout(()=>{const R=tkUpcoming().concat(arUpcoming()).sort((a,b)=>a.at-b.at).slice(0,280);if(RT&&!RT.fired)R.unshift({id:"rest",at:RT.end,title:"Repos terminé ⏱️",body:"C'est reparti : série suivante !",url:"./"});pCall("/schedule",{device:pDev(),reminders:R}).catch(()=>{})},w==null?600:w)}
@@ -487,9 +508,9 @@ function tkForm(id){const q=id?D.tk.find(x=>x.id==id):null;TK={id:id||"",n:q?q.n
  '<button class="btn w" style="margin-top:14px" onclick="tkSave()">Enregistrer</button>'+(TK.id?'<button class="btn d w" id="tkdl" style="margin-top:10px" onclick="tkDel()">'+(TK.del?"Confirmer la suppression":"Supprimer")+'</button>':""))}
 function tkKeep(){const g=i=>$(i)?$(i).value:"";TK.n=g("tkn");TK.d=g("tkd")||TK.d;TK.t=g("tkt")}
 function tkWd(k){const i=TK.wd.indexOf(k);if(i>=0)TK.wd.splice(i,1);else TK.wd.push(k);rdSh()}
-function tkSave(){tkKeep();const n=TK.n.trim();if(!n){toast("Écris ta tâche");return}if(!TK.d){toast("Choisis une date");return}if(TK.r=="c"&&!TK.wd.length){toast("Choisis au moins un jour");return}
+function tkSave(){tkKeep();const n=TK.n.trim();if(!n){bad("tkn","Écris ta tâche");return}if(!TK.d){toast("Choisis une date","err");return}if(TK.r=="c"&&!TK.wd.length){toast("Choisis au moins un jour","err");return}
  const o=TK.id?D.tk.find(x=>x.id==TK.id):null,q={id:TK.id||"t"+Date.now().toString(36),n:n.slice(0,80),d:TK.d,t:TK.t,r:TK.r,wd:TK.r=="c"?TK.wd.slice().sort():[],dn:o?o.dn||{}:{}};
- D.tk=D.tk.filter(x=>x.id!=q.id).concat([q]);save();pSync();closeSh();toast("Tâche enregistrée");rd()}
+ D.tk=D.tk.filter(x=>x.id!=q.id).concat([q]);save();pSync();closeSh();toast("Tâche enregistrée","ok");rd()}
 function tkDel(){if(!TK.del){TK.del=1;rdSh();setTimeout(()=>{if(TK.del){TK.del=0;rdSh()}},4000);return}D.tk=D.tk.filter(x=>x.id!=TK.id);save();pSync();closeSh();toast("Tâche supprimée");rd()}
 function tkAt(q,d){if(!q.t)return null;const a=q.t.split(":");const x=new Date(d+"T12:00");x.setHours(+a[0],+a[1]||0,0,0);return x.getTime()}
 function tkUpcoming(){const out=[],now=Date.now();for(let i=0;i<31&&out.length<150;i++){const d=iso(new Date(now+i*864e5));D.tk.forEach(q=>{if(!q.t||!tkOn(q,d)||tkDone(q,d))return;const at=tkAt(q,d);if(at>now)out.push({id:(q.id+"_"+d).slice(0,64),at,title:q.n,body:"C'est l'heure · "+q.t,url:"./"})})}return out.slice(0,150)}
@@ -523,6 +544,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.14",l:["Confirmations plus claires : série validée, exercice et séance terminés, nouveaux records et objectifs atteints.","Fenêtres et onglets plus fluides, boutons plus réactifs, champs à corriger signalés en rouge."]},
  {v:"1.13",l:["Accueil plus compact : séance du jour, semaine, objectifs, tâches et calendrier tiennent sur un seul écran."]},
  {v:"1.12",l:["Nouveau look plus premium : couleurs, cartes et boutons plus nets, animations discrètes.","Accueil repensé : la séance du jour en grand, ta semaine en un coup d'œil, et ton poids à côté de tes objectifs."]},
  {v:"1.11",l:["Ce petit résumé s'affiche après chaque mise à jour.","Active les notifications en un geste dès l'ouverture de l'app."]},
@@ -555,7 +577,7 @@ function rSettings(){const O=D.o,end=O.end||defEnd();
 function ix(f){const r=indexedDB.open("evoP",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});r.onsuccess=()=>f(r.result)}
 function lp(){try{ix(d=>{const q=d.transaction("p").objectStore("p").getAll();q.onsuccess=()=>{const a=q.result,ids={};a.forEach(x=>ids[x.id]=1);cph.forEach(x=>{if(!ids[x.id])a.push(x)});ph=a.sort((x,y)=>x.d<y.d?1:-1);if(tab==2&&sub==2||tab==3||tab==0)rdSoft();if(pvd)rpv();applySp()}})}catch(e){}}
 function shrink(file,mx,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.78))};im.src=fr.result};fr.readAsDataURL(file)}
-function addPh(inp){const f=inp.files[0],d=$("fd").value;if(!f||!d)return;shrink(f,1000,u=>{sph({id:d+pz,d,pz,u});toast("Photo ajoutée")})}
+function addPh(inp){const f=inp.files[0],d=$("fd").value;if(!f||!d)return;shrink(f,1000,u=>{sph({id:d+pz,d,pz,u});toast("Photo ajoutée","ok")})}
 function d2b(u){const a=u.split(","),m=(a[0].match(/:(.*?);/)||[0,"image/jpeg"])[1],s=atob(a[1]);let n=s.length;const x=new Uint8Array(n);while(n--)x[n]=s.charCodeAt(n);return new Blob([x],{type:m})}
 function sph(r){const o=ph.filter(x=>x.id==r.id)[0];r.aid=o&&o.aid;ix(x=>{const t=x.transaction("p","readwrite");t.objectStore("p").put(r);t.oncomplete=lp});
 }
@@ -575,7 +597,7 @@ function cpv(){pvd=null;pvG=false;rpv()}
 function rpv(){const e=$("pv");if(!pvd){e.style.display="none";e.innerHTML="";return}const p=ph.filter(x=>x.id==pvd)[0];if(!p){pvd=null;rpv();return}const g=pvd.indexOf("goal-")==0;e.style.display="flex";
  const gp=pvG?gPair():null,both=gp&&gp[0]&&gp[1],isT=pvd=="goal-target",a=pvA;pvA="";e.innerHTML='<img class="'+a+'" src="'+esc(p.u)+'" alt=""><div class="m" style="text-align:center;padding-top:8px">'+(pvG?(isT?"Photo objectif":"Photo de départ")+(both?(isT?" · glisse à droite pour le départ":" · glisse à gauche pour l\'objectif"):""):g?(pvd=="goal-start"?"Photo de départ":"Photo objectif"):esc(p.pz)+" · "+fd(p.d)+" · glisse vers le bas pour fermer")+'</div><div class="row" style="justify-content:center;flex-wrap:wrap;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px))"><button class="btn" onclick="cpv()">Fermer</button><label class="btn s">Remplacer<input type="file" accept="image/*" hidden onchange="rplPh(this)"></label>'+(g||pvG?"":'<button class="btn s" onclick="setStart()">Photo de départ</button>')+'<button class="btn d" onclick="pvx()">'+(pvc?"Confirmer":"Supprimer")+'</button></div>'}
 function pvx(){if(!pvc){pvc=1;rpv();setTimeout(()=>{if(pvc){pvc=0;rpv()}},4000);return}delp(pvd)}
-function setStart(){const o=ph.filter(x=>x.id==pvd)[0];if(o)sph({id:"goal-start",d:o.d,pz:"obj",u:o.u});cpv();toast("Photo de départ définie")}
+function setStart(){const o=ph.filter(x=>x.id==pvd)[0];if(o)sph({id:"goal-start",d:o.d,pz:"obj",u:o.u});cpv();toast("Photo de départ définie","ok")}
 function rplPh(inp){const f=inp.files[0],id=pvd,o=ph.filter(x=>x.id==id)[0];if(!f||!o)return;shrink(f,1000,u=>{o.u=u;sph({id,d:o.d,pz:o.pz,u});rpv()})}
 function delp(id){const o=ph.filter(x=>x.id==id)[0];ix(x=>x.transaction("p","readwrite").objectStore("p").delete(id));cph=cph.filter(x=>x.id!=id);ph=ph.filter(x=>x.id!=id);sel=[];pvd=null;
  rpv();rd()}
@@ -627,11 +649,11 @@ function oxForm(m){const q=m==2&&OXG[gi]?OXG[gi].x:null;OX={m,t:q?q.t:"n",n:q?q.
   return'<h2>'+(OX.m==2?"Modifier l'objectif":"Nouvel objectif")+'</h2>'+(OX.m==1?'<div class="chips" style="margin-top:6px">'+[["n","Chiffré"],["p","Par paliers"]].map(x=>'<button class="chip'+(OX.t==x[0]?" on":"")+'" onclick="oxKeep();OX.t=\''+x[0]+'\';rdSh()">'+x[1]+'</button>').join("")+"</div>":"")+I("oxn","Nom",OX.n)+
   (OX.t=="n"?'<div class="g2">'+I("oxs","Départ",OX.s,1)+I("oxg","Cible",OX.g,1)+'</div>'+I("oxu","Unité (kg, reps, cm…)",OX.u):'<label class="f">Une étape par ligne, de la plus facile à la plus dure<textarea id="oxst">'+esc(OX.st)+'</textarea></label>')+'<button class="btn w" style="margin-top:12px" onclick="oxSave()">Enregistrer</button>'})}
 function oxKeep(){const g=id=>$(id)?$(id).value:"";OX.n=g("oxn");OX.s=g("oxs");OX.g=g("oxg");OX.u=g("oxu");OX.st=g("oxst")}
-function oxSave(){oxKeep();if(!OX.n.trim()){toast("Donne un nom");return}let q;
- if(OX.t=="n"){const a=parseFloat(OX.s),b=parseFloat(OX.g);if(isNaN(a)||isNaN(b)||a==b){toast("Départ et cible différents");return}q={t:"n",n:OX.n.trim(),u:OX.u.trim(),s:a,g:b}}
- else{const L=OX.st.split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length){toast("Ajoute au moins une étape");return}q={t:"p",n:OX.n.trim(),st:L}}
+function oxSave(){oxKeep();if(!OX.n.trim()){toast("Donne un nom","err");return}let q;
+ if(OX.t=="n"){const a=parseFloat(OX.s),b=parseFloat(OX.g);if(isNaN(a)||isNaN(b)||a==b){toast("Départ et cible différents","err");return}q={t:"n",n:OX.n.trim(),u:OX.u.trim(),s:a,g:b}}
+ else{const L=OX.st.split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length){toast("Ajoute au moins une étape","err");return}q={t:"p",n:OX.n.trim(),st:L}}
  if(OX.m==2){const o=OXG[gi].x;D.o.x=(D.o.x||[]).map(x=>x.id==o.id?Object.assign({},x,q,{c:q.t=="n"?(x.c==null?q.s:x.c):0}):x)}else{q.id="g"+Date.now();q.c=q.t=="n"?q.s:0;D.o.x=(D.o.x||[]).concat([q])}
- save();closeSh();toast("Objectif enregistré");rd()}
+ save();closeSh();toast("Objectif enregistré","ok");rd()}
 
 /* ====== Stats ====== */
 function wkk(d){const x=new Date(d+"T12:00");x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)}
@@ -662,18 +684,18 @@ function bkCard(){const le=D.cfg.lastExp,n=D.s.length+D.w.length;if(n<3||(le&&da
 const days=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
 async function shareOrDownload(name,txt,type){const blob=new Blob([txt],{type});
  try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==="AbortError")return false}
- try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){toast("Export impossible ici");return false}}
-async function expJ(){const photos=ph.filter(p=>p.u&&p.u.indexOf("data:")==0).map(p=>({id:p.id,d:p.d,pz:p.pz,u:p.u}));const txt=JSON.stringify({app:"evolift",v:1,export:today,D,photos});if(await shareOrDownload("evolift-sauvegarde-"+today+".json",txt,"application/json")){D.cfg.lastExp=today;save();rd();toast("Sauvegarde prête")}}
+ try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){toast("Export impossible ici","err");return false}}
+async function expJ(){const photos=ph.filter(p=>p.u&&p.u.indexOf("data:")==0).map(p=>({id:p.id,d:p.d,pz:p.pz,u:p.u}));const txt=JSON.stringify({app:"evolift",v:1,export:today,D,photos});if(await shareOrDownload("evolift-sauvegarde-"+today+".json",txt,"application/json")){D.cfg.lastExp=today;save();rd();toast("Sauvegarde prête","ok")}}
 function pickImp(){const f=$("impf");f.value="";f.click()}
 let IP={t:"",p:0};
 function impUI(){return'<h2>Importation</h2><div class="m" style="margin-top:6px">'+esc(IP.t)+'</div><div class="bar" style="margin-top:12px;height:10px"><i style="width:'+Math.round(IP.p)+'%"></i></div><div class="m" style="margin-top:6px;text-align:right">'+Math.round(IP.p)+' %</div><div class="m" style="margin-top:6px;font-size:13px">Garde l\'app ouverte jusqu\'à la fin.</div>'}
 function impSet(t,p){IP.t=t;IP.p=p;if(SH!==impUI)openSh(impUI);else rdSh()}
 function readImp(file){const fr=new FileReader();impSet("Lecture du fichier…",0);
  fr.onprogress=e=>{if(e.lengthComputable)impSet("Lecture du fichier…",e.loaded/e.total*50)};
- fr.onerror=()=>{closeSh();toast("Impossible de lire le fichier")};
- fr.onload=()=>{impSet("Analyse des données…",55);setTimeout(()=>{let o;try{o=JSON.parse(fr.result)}catch(e){closeSh();toast("Fichier illisible");return}
+ fr.onerror=()=>{closeSh();toast("Impossible de lire le fichier","err")};
+ fr.onload=()=>{impSet("Analyse des données…",55);setTimeout(()=>{let o;try{o=JSON.parse(fr.result)}catch(e){closeSh();toast("Fichier illisible","err");return}
  let ND=null,photos=[];if(o&&o.D&&o.D.s){ND=o.D;photos=o.photos||[]}else if(o&&o.s&&o.w&&o.m){ND=o}
- if(!ND){closeSh();toast("Ce fichier n'est pas une sauvegarde Evolift");return}
+ if(!ND){closeSh();toast("Ce fichier n'est pas une sauvegarde Evolift","err");return}
  const n=ND.s.length,has=D.s.length+D.w.length;
  openSh(()=>'<h2>Importer</h2><div class="m" style="margin-top:6px">'+n+' séance(s) · '+(ND.w||[]).length+' pesée(s) · '+(ND.m||[]).length+' mensuration(s) · '+photos.length+' photo(s)</div>'+(has?'<div class="warn">Les données actuelles de l\'app seront remplacées.</div>':'')+'<button class="btn w" style="margin-top:14px" id="impok">Importer</button>');
  $("impok").onclick=()=>{const keep=D.cfg||{};D=ND;norm();if(!Object.keys(D.pg).length)D.pg=pplProg(false);if(!D.cfg.start){const ds=D.s.map(x=>x.d).sort();D.cfg.start=ds[0]||today}D.cfg=Object.assign({},keep,D.cfg,{done:true});norm();
@@ -689,9 +711,9 @@ function resetAll(){const b=$("rz");if(!rza){rza=1;b.textContent="Confirmer : to
 let cst="";function csy(){}
 /* ====== Feuille du bas ====== */
 let SH=null;
-function openSh(f){SH=f;$("shi").innerHTML=f();$("ov").style.display="block";const s=$("sh");s.style.display="block";s.style.transform="";s.scrollTop=0}
+let shT;function openSh(f){clearTimeout(shT);SH=f;const s=$("sh"),was=s.style.display=="block"&&!s.classList.contains("out");s.classList.remove("out");$("ov").classList.remove("out");$("shi").innerHTML=f();$("ov").style.display="block";if(!was){s.style.display="none";void s.offsetWidth}s.style.display="block";s.style.transform="";s.scrollTop=0}
 function rdSh(){if(SH)$("shi").innerHTML=SH()}
-function closeSh(){SH=null;$("ov").style.display="none";$("sh").style.display="none"}
+function closeSh(){SH=null;const s=$("sh");if(s.style.display!="block")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){$("ov").style.display="none";s.style.display="none";return}s.classList.add("out");$("ov").classList.add("out");clearTimeout(shT);shT=setTimeout(()=>{$("ov").style.display="none";s.style.display="none";s.classList.remove("out");$("ov").classList.remove("out")},180)}
 (()=>{const s=$("sh");let y0=null,dy=0;s.addEventListener("touchstart",e=>{if(s.scrollTop<=0&&!e.target.closest("input,textarea,select")){y0=e.touches[0].clientY;dy=0;s.style.transition="none"}else y0=null},{passive:true});
  s.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){s.style.transform="translateY("+dy+"px)";if(e.cancelable)e.preventDefault()}},{passive:false});
  s.addEventListener("touchend",()=>{if(y0==null)return;s.style.transition="";if(dy>90)closeSh();else s.style.transform="";y0=null},{passive:true})})();
@@ -735,8 +757,8 @@ function spUrl(){const v=D.cfg.sp||"discipline";if(v=="none")return null;if(v=="
 function applySp(){const e=$("sp");if(!e)return;const u=spUrl();if(u)e.style.backgroundImage="url('"+u+"')";else if(D.cfg.sp=="none")e.style.opacity=0}
 function spSh(){openSh(()=>'<h2>Écran de démarrage</h2><div class="m">Il s\'affiche une seconde à l\'ouverture de l\'app.</div>'+spGrid(D.cfg.sp||"discipline","setSp")+'<label class="btn s w" style="margin-top:10px">Choisir ma photo<input type="file" accept="image/*" hidden onchange="spPhoto(this)"></label>')}
 function spGrid(cur,fn){return'<div class="spg">'+SPL.map(x=>'<button class="'+(cur==x[0]?"on":"")+'" style="background-image:url(\'splash-'+x[0]+'.jpg\')" onclick="'+fn+'(\''+x[0]+'\')" aria-label="'+x[1]+'"></button>').join("")+'<button class="'+(cur=="photo"?"on":"")+'" style="'+(ph.filter(x=>x.id=="splash")[0]?"background-image:url(\'"+ph.filter(x=>x.id=="splash")[0].u+"\')":"")+'" onclick="'+fn+'(\'photo\')">Ma photo</button><button class="'+(cur=="none"?"on":"")+'" onclick="'+fn+'(\'none\')">Aucun</button></div>'}
-function setSp(v){if(v=="photo"&&!ph.filter(x=>x.id=="splash")[0]){toast("Choisis d'abord ta photo");return}D.cfg.sp=v;save();rdSh();toast("Écran de démarrage choisi")}
-function spPhoto(inp){const f=inp.files[0];if(!f)return;shrink(f,1100,u=>{sph({id:"splash",d:today,pz:"sys",u});D.cfg.sp="photo";if(OB)OB.sp="photo";save();setTimeout(()=>{rdSh();if($("ob").style.display=="block")rOb()},300);toast("Photo choisie")})}
+function setSp(v){if(v=="photo"&&!ph.filter(x=>x.id=="splash")[0]){toast("Choisis d'abord ta photo","err");return}D.cfg.sp=v;save();rdSh();toast("Écran de démarrage choisi","ok")}
+function spPhoto(inp){const f=inp.files[0];if(!f)return;shrink(f,1100,u=>{sph({id:"splash",d:today,pz:"sys",u});D.cfg.sp="photo";if(OB)OB.sp="photo";save();setTimeout(()=>{rdSh();if($("ob").style.display=="block")rOb()},300);toast("Photo choisie","ok")})}
 
 /* ====== Tutoriel ====== */
 let OB=null;
@@ -756,15 +778,20 @@ function rOb(){const o=OB,i=o.i,dots='<div class="sdots">'+[1,2,3,4,5,6,7].map(n
  $("obi").innerHTML=h;$("ob").scrollTop=0}
 function defEnd2(st){const x=new Date((st||today)+"T12:00");x.setMonth(x.getMonth()+6);return iso(x)}
 function obR(){const g=id=>$(id)?$(id).value:null;const o=OB;if(o.i==1){o.name=(g("obn")||"").trim();o.start=g("obs")||today}if(o.i==4){o.w=g("obw")||"";o.wt=g("obwt")||""}if(o.i==5)o.end=g("obe")||""}
-function obN(){obR();if(OB.i==1&&!OB.name){toast("Indique ton prénom");return}OB.i++;rOb()}
+function obN(){obR();if(OB.i==1&&!OB.name){bad("obn","Indique ton prénom");return}OB.i++;rOb()}
 function obG(j){const a=OB.gl,k=a.indexOf(j);if(k>=0)a.splice(k,1);else a.push(j);rOb()}
-function obSp(v){if(v=="photo"&&!ph.filter(x=>x.id=="splash")[0]){toast("Choisis d'abord ta photo");return}OB.sp=v;rOb()}
+function obSp(v){if(v=="photo"&&!ph.filter(x=>x.id=="splash")[0]){toast("Choisis d'abord ta photo","err");return}OB.sp=v;rOb()}
 function obDone(){const o=OB;D.cfg=Object.assign(D.cfg||{},{done:true,name:o.name,start:o.start,goal:o.goal,sp:o.sp,wd:D.cfg.wd??2});
  if(o.wt)D.cfg.wt=+o.wt;D.pg=o.prog=="p3"?pplProg(false):o.prog=="p6"?pplProg(true):{};
  if(o.w){D.w=D.w.filter(q=>q[0]!=today);D.w.push([today,+o.w])}
  const hid=[];[1,2,3,4,5].forEach(j=>{if(o.gl.indexOf(j)<0)hid.push(j)});if(!o.wt&&!o.w)hid.push(0);D.o.hid=hid;D.o.end=o.end||defEnd2(o.start);
  norm();day=P(new Date().getDay())?new Date().getDay():firstDay();ei=-1;save();closeOb();tab=0;rd()}
 
+/* Anti double appui : un 2e appui sur le même bouton d'action en moins de 0,4 s est ignoré (sauf +/- du repos) */
+let lastB=null,lastT=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".btn:not([onclick^=addRest]),.ck[onclick]");if(!b)return;const n=performance.now(),k=(b.getAttribute("onclick")||"")+"|"+b.className+"|"+b.textContent.trim();if(k===lastB&&n-lastT<400){e.stopImmediatePropagation();e.preventDefault();return}lastB=k;lastT=n},true);
+/* Clavier iPhone : la fenêtre garde le champ visible et s'adapte à la place restante */
+document.addEventListener("focusin",e=>{const f=e.target;if(!f.matches||!f.matches("#sh input,#sh textarea,#sh select"))return;setTimeout(()=>{try{f.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}},300)});
+if(window.visualViewport){const vv=window.visualViewport,fs=()=>document.documentElement.style.setProperty("--vvh",Math.round(vv.height)+"px");vv.addEventListener("resize",fs);fs()}
 /* Petit rebond de la case cochée (retour visuel) */
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest(".ck[onclick]");if(!c||c.classList.contains("on"))return;const a=c.getAttribute("onclick");setTimeout(()=>{const n=[...document.querySelectorAll(".ck[onclick]")].find(x=>x.getAttribute("onclick")==a);if(n)n.classList.add("pop")},0)},true);
 
@@ -772,6 +799,6 @@ document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest
 const t0=Date.now();function hideSp(){const e=$("sp");if(!e)return;const b=$("spb"),el=Date.now()-t0;if(b)b.style.setProperty("--p",Math.min(100,el/1300*100)+"%");if(el<1300){setTimeout(hideSp,100);return}setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),500)},200)}
 document.addEventListener("change",e=>{if(e.target.id=="impf"&&e.target.files[0])readImp(e.target.files[0])});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-fixH();applySp();rd();lp();newsCheck();if(!D.cfg.done){const e=$("sp");if(e)e.remove();openOb()}else hideSp();
+fixH();applySp();rd();lp();newsCheck();goalChk();if(!D.cfg.done){const e=$("sp");if(e)e.remove();openOb()}else hideSp();
 if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
