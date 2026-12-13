@@ -117,7 +117,7 @@ svg.ch{width:100%;height:auto;display:block}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(!a)return;let h=window.innerHeight;const portrait=window.innerWidth<window.innerHeight;if(navigator.standalone&&portrait&&screen.height>h)h=screen.height;a.style.height=h+"px"}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.7";
+const APPV="1.8";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -261,12 +261,12 @@ function checklistOld(){const g=new Date(),T=P(g.getDay()),it=[];
 function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.getDay()]+" "+g.getDate()+" "+MN[g.getMonth()];
  let h='<div class="row sp" style="margin-bottom:6px"><div class="row" style="gap:8px"><button class="arw" onclick="openStg()" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><span class="m" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px">'+ds+'</span></div><button class="chip'+(vacOn()?" on":"")+'" style="'+(vacOn()?"background:var(--bl);border-color:var(--bl);color:#04203f":"")+'" onclick="vtog()">'+(vacOn()?"Fin des vacances":"Vacances")+'</button></div>';
  const s=D.s.find(x=>x.d==today&&x.k==g.getDay());
- h+='<div class="c" style="background:linear-gradient(160deg,#2a1206,#151517 60%);border-color:#4a2410">';
+ h+='<div class="g2" style="align-items:stretch;margin-bottom:8px"><div class="c" style="background:linear-gradient(160deg,#2a1206,#151517 60%);border-color:#4a2410;margin:0">';
  if(pre){const n=Math.round((new Date(START+"T12:00")-new Date(today+"T12:00"))/864e5);h+='<h1 style="margin:0 0 6px">Début le '+fd(START)+'</h1><div class="m">Plus que '+n+" jour"+(n>1?"s":"")+'.</div>'}
  else if(vacOn())h+='<h1 style="margin:0 0 6px">En vacances</h1><div class="m">Les séances manquées ne comptent pas. Profite.</div>';
- else if(T){h+='<div class="lbl ac">Séance du jour</div><h1 style="margin:0 0 6px">'+esc(T.t.split(" · ")[1]||T.t)+'</h1><div class="m" style="margin-bottom:10px">'+T.e.length+" exercices</div>"+(dn2(today)?'<div class="row" style="font-weight:700;color:var(--ok);font-size:16px">✓ Séance faite. Bien joué.</div>':'<button class="btn big w" onclick="openSession()">'+(s&&hasSets(s)?(s.pa?"Reprendre la séance":"Continuer la séance"):"Commencer la séance")+'</button>')}
+ else if(T){h+='<div class="lbl ac">Séance du jour</div><h1 style="margin:0 0 6px">'+esc(T.t.split(" · ")[1]||T.t)+'</h1><div class="m" style="margin-bottom:10px">'+T.e.length+" exercices</div>"+(dn2(today)?'<div class="row" style="font-weight:700;color:var(--ok);font-size:16px">✓ Séance faite. Bien joué.</div>':'<button class="btn big w" onclick="openSession()">'+(s&&hasSets(s)?(s.pa?"Reprendre":"Continuer"):"Commencer")+'</button>')}
  else{let k=1;while(k<8&&!P((g.getDay()+k)%7))k++;const nx=P((g.getDay()+k)%7);h+='<div class="lbl">Aujourd\'hui</div><h1 style="margin:0 0 6px">Jour de repos</h1><div class="m">'+(nx?"Prochaine séance : "+esc(nx.t)+(k==1?" (demain)":" (dans "+k+" jours)"):"Aucune séance au programme")+'</div>'}
- h+='</div>'+bkCard()+checklist();
+ h+='</div>'+goalCard()+'</div>'+bkCard()+checklist();
  const bb=pre?new Date(START+"T12:00"):g,b=new Date(bb.getFullYear(),bb.getMonth()+cm,1,12),y=b.getFullYear(),m=b.getMonth(),N=new Date(y,m+1,0).getDate(),f=(new Date(y,m,1).getDay()+6)%7;let pr=0,fa=0,c="";
  ["L","M","M","J","V","S","D"].forEach(x=>c+='<span style="font-weight:700">'+x+'</span>');for(let i=0;i<f;i++)c+="<div></div>";
  for(let d=1;d<=N;d++){const dt=new Date(y,m,d,12),id=iso(dt),sch=!!P(dt.getDay()),dn=dn2(id);let col,bd="",op=1;
@@ -417,7 +417,7 @@ function pDisable(){try{localStorage.setItem("evo1push","0")}catch(e){}pCall("/s
 function pTest(){pCall("/test",{device:pDev(),app:"Evolift"}).then(r=>toast(r.ok?"Notification envoyée":"Échec : réactive les notifications")).catch(()=>toast("Serveur injoignable"))}
 let prT=null;
 function pushRest(){pSync(RT?400:0)}
-function pSync(w){if(!pOn())return;clearTimeout(prT);prT=setTimeout(()=>{const R=tkUpcoming();if(RT&&!RT.fired)R.unshift({id:"rest",at:RT.end,title:"Repos terminé ⏱️",body:"C'est reparti : série suivante !",url:"./"});pCall("/schedule",{device:pDev(),reminders:R}).catch(()=>{})},w==null?600:w)}
+function pSync(w){if(!pOn())return;clearTimeout(prT);prT=setTimeout(()=>{const R=tkUpcoming().concat(arUpcoming()).sort((a,b)=>a.at-b.at).slice(0,280);if(RT&&!RT.fired)R.unshift({id:"rest",at:RT.end,title:"Repos terminé ⏱️",body:"C'est reparti : série suivante !",url:"./"});pCall("/schedule",{device:pDev(),reminders:R}).catch(()=>{})},w==null?600:w)}
 function pCard(){const s=pState();let b="";
  if(s=="install")b='<div class="m">Pour recevoir le bip écran éteint, installe Evolift sur ton écran d\'accueil : dans Safari, touche Partager puis « Sur l\'écran d\'accueil ». Ouvre ensuite l\'app depuis l\'icône et reviens ici.</div>';
  else if(s=="unsupported")b='<div class="m">Ton téléphone ne gère pas les notifications. Il faut iOS 16.4 ou plus récent.</div>';
@@ -467,12 +467,28 @@ function checklist(){const g=new Date(),T=P(g.getDay()),it=[];
  h+=mine.map(q=>{const d=q.r=="n"?q.d:today,ok=tkDone(q,d),late=q.r=="n"&&q.d<today;return'<div class="li"><span class="ck'+(ok?" on":"")+'" onclick="tkTog(\''+q.id+'\')" style="cursor:pointer">'+(ok?"✓":"")+'</span><span onclick="tkForm(\''+q.id+'\')" style="flex:1;cursor:pointer"><span style="font-weight:600;'+(ok?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(q.n)+'</span>'+(q.t||late?'<span class="m" style="font-size:13px'+(late&&!ok?";color:var(--dn)":"")+'"> · '+(late?"depuis le "+fd(q.d):"")+(late&&q.t?" ":"")+(q.t?q.t:"")+'</span>':"")+'</span></div>'}).join("");
  return h+'<button class="btn s w" style="margin-top:8px;min-height:38px" onclick="tkForm()">+ Ajouter une tâche</button></div>'}
 
+/* ====== Rappels automatiques (notifications) ====== */
+const ARL=[["se","Séance du jour","17:00"],["pe","Pesée à jeun","08:00"],["me","Mensurations et photos (le 1er)","09:00"],["te","Tests des objectifs (le 15)","18:00"]];
+function arG(k){const a=(D.cfg.ar||{})[k]||{},d=ARL.find(x=>x[0]==k);return{on:a.on!==0,t:a.t||d[2]}}
+function arSet(k,f,v){D.cfg.ar=Object.assign({},D.cfg.ar||{});D.cfg.ar[k]=Object.assign({},arG(k),{[f]:v});save();pSync();rd()}
+function arUpcoming(){const out=[],now=Date.now();
+ const add=(k,d,title,body)=>{const a=arG(k);if(!a.on)return;const p=a.t.split(":"),x=new Date(d+"T12:00");x.setHours(+p[0],+p[1]||0,0,0);if(x.getTime()>now)out.push({id:"auto-"+k+"-"+d,at:x.getTime(),title,body,url:"./"})};
+ for(let i=0;i<31;i++){const x=new Date(now+i*864e5),d=iso(x),T=P(x.getDay());
+  if(T&&d>=START&&!isVac(d)&&!vacOn()&&!(d==today&&dn2(today)))add("se",d,"Séance du jour 💪",T.t.split(" · ")[1]||T.t);
+  if(x.getDay()==(D.cfg.wd??2)&&!(d==today&&D.w.some(q=>q[0]==today)))add("pe",d,"Pesée à jeun ⚖️","Pèse-toi avant de manger.");
+  if(x.getDate()==1&&!(d==today&&D.m.some(q=>q.d==today)))add("me",d,"Mensurations 📏","Mesures du mois et photos de progression.");
+  if(x.getDate()==15&&d>=START)add("te",d,"Tests des objectifs 🎯","C'est le jour des tests du mois.")}
+ return out}
+function arCard(){return'<div class="c"><h2>Rappels automatiques</h2><div class="m">Une notification à l\'heure choisie (notifications activées au-dessus).</div>'+ARL.map(x=>{const a=arG(x[0]);return'<div class="li"><span style="flex:1;font-weight:600">'+x[1]+'</span><input type="time" value="'+a.t+'" onchange="if(this.value)arSet(\''+x[0]+'\',\'t\',this.value)" style="width:auto;min-height:38px;'+(a.on?"":"opacity:.4")+'"><button class="chip'+(a.on?" on":"")+'" style="min-width:58px" onclick="arSet(\''+x[0]+'\',\'on\','+(a.on?0:1)+')">'+(a.on?"Oui":"Non")+'</button></div>'}).join("")+'</div>'}
+function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.reduce((t,g)=>t+Math.min(1,g.p),0)/n:0,ok=G.filter(g=>g.p>=1).length;
+ return'<div class="c" onclick="swTab(3)" style="cursor:pointer;margin:0;display:flex;flex-direction:column"><div class="lbl ac">Objectifs</div><div class="num" style="font-size:44px;margin:4px 0 8px">'+(n?Math.round(p*100)+" %":"–")+'</div><div class="bar" style="height:10px"><i style="width:'+(p*100).toFixed(1)+'%"></i></div><div class="m" style="margin-top:8px;font-size:13px">'+(n?ok+" / "+n+" atteint"+(ok>1?"s":""):"Aucun objectif")+'</div></div>'}
+
 /* ====== Paramètres ====== */
 let stg=0;
 function openStg(){stg=1;anim="sl";rd();$("sc").scrollTop=0}
 function rSettings(){const O=D.o,end=O.end||defEnd();
  let h='<button class="btn s" style="margin-bottom:8px" onclick="stg=0;anim=\'sr\';rd()">‹ Retour</button><h1>Paramètres</h1>';
- h+='<div class="c"><h2>Minuteur de repos</h2><div class="m">Il sonne et vibre à la fin du repos, tant que l\'app reste ouverte à l\'écran.</div><div class="li" style="margin-top:6px"><span style="flex:1;font-weight:600">Son</span><button class="chip'+(snd()?" on":"")+'" onclick="setPref(\'evo1snd\','+(!snd())+')">'+(snd()?"Activé":"Coupé")+'</button></div><div class="li"><span style="flex:1;font-weight:600">Vibration</span><button class="chip'+(vib()?" on":"")+'" onclick="setPref(\'evo1vib\','+(!vib())+')">'+(vib()?"Activée":"Coupée")+'</button></div><button class="btn w" style="margin-top:10px" onclick="testAlarm()">Tester l\'alarme</button></div>'+pCard();
+ h+='<div class="c"><h2>Minuteur de repos</h2><div class="m">Il sonne et vibre à la fin du repos, tant que l\'app reste ouverte à l\'écran.</div><div class="li" style="margin-top:6px"><span style="flex:1;font-weight:600">Son</span><button class="chip'+(snd()?" on":"")+'" onclick="setPref(\'evo1snd\','+(!snd())+')">'+(snd()?"Activé":"Coupé")+'</button></div><div class="li"><span style="flex:1;font-weight:600">Vibration</span><button class="chip'+(vib()?" on":"")+'" onclick="setPref(\'evo1vib\','+(!vib())+')">'+(vib()?"Activée":"Coupée")+'</button></div><button class="btn w" style="margin-top:10px" onclick="testAlarm()">Tester l\'alarme</button></div>'+pCard()+arCard();
  h+='<div class="c"><h2>Objectifs</h2><div class="row sp"><span style="font-weight:600">Échéance</span><input type="date" value="'+end+'" onchange="if(this.value){D.o.end=this.value;save();rd()}" style="width:auto"></div>'+((O.hid||[]).length?'<button class="btn s w" style="margin-top:10px" onclick="D.o.hid=[];save();toast(\'Objectifs de base remis\');rd()">Remettre les objectifs de base</button>':"")+'</div>';
  return h+rData()}
 
