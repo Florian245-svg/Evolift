@@ -123,7 +123,8 @@ svg.ch{width:100%;height:auto;display:block}
 .alert{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r2);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.22);margin-bottom:6px}
 .alert .btn{flex:none;min-height:38px;padding:0 14px;font-size:14px;background:#fbbf24;color:#2a1d05}
 /* Séance */
-.obj{padding:12px 14px}.obj .ot{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 8px}
+.obj{padding:12px 14px}
+.tip{padding:10px 14px;cursor:pointer}.tipt{margin-top:4px;font-weight:600;font-size:15px;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere;color:var(--tx)}.tipadd{display:block;width:100%;margin:0 0 8px;min-height:36px;border:1px dashed var(--bd);border-radius:var(--r2);background:none;color:var(--mu);font:600 14px Barlow,sans-serif;cursor:pointer}.obj .ot{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 8px}
 .ls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ls .m{font-size:12px;margin-right:2px}.ls i{font-style:normal;font-weight:700;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--cd2)}
 .pips{display:flex;gap:5px}.pips i{width:18px;height:6px;border-radius:99px;background:var(--cd3)}.pips i.dn{background:var(--ok)}.pips i.on{background:var(--ac)}
 .btn.off{opacity:.38}
@@ -178,7 +179,7 @@ html{-webkit-text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(a)a.style.height=""}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.19";
+const APPV="1.20";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -208,7 +209,7 @@ function isPH(n){if(PHS.includes(n))return true;for(const k in D.pg)if(D.pg[k].e
 /* ====== Données ====== */
 let D=null,BROKE=false;try{D=JSON.parse(localStorage.getItem("evo1"))}catch(e){/* données illisibles : on garde une copie intacte avant toute écriture */try{const raw=localStorage.getItem("evo1");if(raw&&!localStorage.getItem("evo1secours"))localStorage.setItem("evo1secours",raw);BROKE=true}catch(_){}}
 if(!D)D={s:[],w:[],m:[]};
-function norm(){D.s=D.s||[];D.w=D.w||[];D.m=D.m||[];D.o=D.o||{};D.st=D.st||{};D.f=D.f||{};D.cfg=D.cfg||{};D.pg=D.pg||{};D.tk=D.tk||[];START=D.cfg.start||"2000-01-01"}
+function norm(){D.s=D.s||[];D.w=D.w||[];D.m=D.m||[];D.o=D.o||{};D.st=D.st||{};D.f=D.f||{};D.cfg=D.cfg||{};D.pg=D.pg||{};D.tk=D.tk||[];D.tip=D.tip&&typeof D.tip=="object"?D.tip:{};START=D.cfg.start||"2000-01-01"}
 norm();
 const P=k=>D.pg[k];
 function goalChk(){try{const G=goals().G.filter(g=>g.p>=1).map(g=>g.n);if(GOK){const nw=G.filter(n=>GOK.indexOf(n)<0);if(nw.length)setTimeout(()=>toast("🎯 Objectif atteint : "+nw[0],"rec"),0)}GOK=G}catch(e){}}
@@ -362,7 +363,7 @@ function rSession(){if(sview=="hist")return rHist();if(sview=="prog")return rPro
  if(/^Développé couché/.test(e[0])&&t.w>0&&!dn.length)h+='<div class="m" style="font-size:13px;margin-top:2px">Échauffement : '+[[.4,8],[.6,5],[.8,3]].map(x=>Math.round(t.w*x[0]*2)/2+"×"+x[1]).join(" · ")+"</div>";
  if(plateau(e[0]))h+='<div class="warn">Plateau : essaie −10 % de charge ou une variante, et vérifie sommeil et calories.</div>';
  if(t.sg&&!dn.length)h+='<div class="row" style="margin-top:8px"><button class="btn" style="flex:1;min-height:38px" onclick="usw('+t.sg[1]+')">Prendre '+t.sg[1]+' kg</button><button class="btn s" style="flex:1;min-height:38px" onclick="usw('+t.sg[0]+')">Garder '+t.sg[0]+' kg</button></div>';
- h+='</div>';
+ h+='</div><div id="tipc">'+tipIn0(e[0])+'</div>';
  const stW=e[5]=="c"?1:2.5,stR=e[5]=="d"?5:1;
  h+='<div class="c"><div class="row sp"><span class="lbl" style="margin:0">Série '+Math.min(dn.length+1,e[1])+" / "+e[1]+'</span>'+(dn.length>=e[1]?'<span class="ok" style="font-weight:700;font-size:14px">Terminé ✓</span>':'<span class="pips">'+Array.from({length:e[1]},(_,i)=>'<i class="'+(i<dn.length?"dn":i==dn.length?"on":"")+'"></i>').join("")+'</span>')+'</div><div class="g2" style="margin-top:6px">';
  if(e[5]!="d")h+='<div><div class="lbl">'+(e[5]=="b"?"Lest (kg)":esc(unit(e)))+'</div><div class="stp"><button onclick="stp(\'iw\',-'+stW+')" aria-label="Moins">−</button><input id="iw" type="number" inputmode="decimal" step="0.5" value="'+w0+'"><button onclick="stp(\'iw\','+stW+')" aria-label="Plus">+</button></div></div>';
@@ -413,7 +414,7 @@ function keepEx(){const g=id=>$(id)?$(id).value:null;EE.n=g("en");EE.s=g("es");E
 function saveEx(){keepEx();const n=(EE.n||"").trim();if(!n){toast("Donne un nom","err");return}const s=Math.max(1,+EE.s||3),a=Math.max(1,+EE.a||8),b=Math.max(a,+EE.b||a),r=Math.max(0,+EE.r||60),inc=EE.ty=="c"?Math.max(.5,+EE.inc||1):0;
  const ne=[n,s,a,b,r,EE.ty,inc,EE.ty=="c"&&EE.ph?1:0],L=P(EE.k).e;
  if(EE.i>=0){const old=L[EE.i][0];if(old!=n)renEx(old,n);L[EE.i]=ne}else L.push(ne);save();closeSh();toast("Exercice enregistré","ok");rd()}
-function renEx(o,n){let c=0;Object.values(D.pg).forEach(p=>p.e.forEach(e=>{if(e[0]==o)c++}));if(c>1)return;D.s.forEach(s=>{if(s.e[o]){s.e[n]=(s.e[n]||[]).concat(s.e[o]);delete s.e[o]}});if(D.st[o]!=null){D.st[n]=D.st[o];delete D.st[o]}}
+function renEx(o,n){let c=0;Object.values(D.pg).forEach(p=>p.e.forEach(e=>{if(e[0]==o)c++}));if(c>1)return;D.s.forEach(s=>{if(s.e[o]){s.e[n]=(s.e[n]||[]).concat(s.e[o]);delete s.e[o]}});if(D.st[o]!=null){D.st[n]=D.st[o];delete D.st[o]}if(D.tip[o]!=null){if(D.tip[n]==null)D.tip[n]=D.tip[o];delete D.tip[o]}}
 let eda=0;function delEx(){if(!eda){eda=1;$("edl").textContent="Confirmer";setTimeout(()=>eda=0,4000);return}eda=0;P(EE.k).e.splice(EE.i,1);ei=-1;save();closeSh();rd()}
 
 /* ====== Onglet Suivi ====== */
@@ -558,6 +559,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.20",l:["Séance : note un conseil personnel pour chaque exercice. Il réapparaît à chaque séance où tu fais cet exercice."]},
  {v:"1.19",l:["Calendrier de l'Accueil : les jours de séance manqués sont en rouge vif, bien plus visibles."]},
  {v:"1.18",l:["La barre du bas s'affiche en entier sur tous les iPhone, textes des onglets compris."]},
  {v:"1.17",l:["Quand un record et un objectif atteint arrivent en même temps, les deux messages s'affichent l'un après l'autre."]},
@@ -582,6 +584,16 @@ function pushBox(){return pushOk()&&!pOn()?'<div class="pushbox"><b>🔔 Active 
 function newsCheck(){let seen="";try{seen=localStorage.getItem("evo1seen")||"";localStorage.setItem("evo1seen",APPV)}catch(e){return}
  if(!D.cfg.done)return;const nw=NEWS.filter(n=>vNum(n.v)>vNum(seen||"1.0"));if(!nw.length)return;
  setTimeout(()=>openSh(()=>'<h2>Nouveautés</h2><div class="m">Evolift version '+APPV+'</div>'+pushBox()+'<ul style="margin:12px 0 0;padding-left:20px;line-height:1.5">'+nw.map(n=>n.l.map(x=>'<li>'+esc(x)+'</li>').join("")).join("")+'</ul><button class="btn w" style="margin-top:14px" onclick="closeSh()">C\'est noté</button>'),1700)}
+
+/* ====== Conseil personnel (par exercice) ====== */
+let TIPN="",tipT=null,tda=0;
+function tipIn0(n){const x=D.tip[n];return x?'<div class="c tip" onclick="tipEd()"><div class="row sp"><span class="lbl ac" style="margin:0">Conseil personnel</span><span class="m" style="font-size:12px">Modifier</span></div><div class="tipt">'+esc(x)+'</div></div>':'<button class="tipadd" onclick="tipEd()">+ Ajouter un conseil</button>'}
+function tipEd(){const e=ex(ei);if(!e)return;TIPN=e[0];tda=0;
+ openSh(()=>'<h2>Conseil personnel</h2><div class="m">'+esc(TIPN)+' · enregistré automatiquement</div><textarea id="tipx" style="margin-top:10px;min-height:120px" placeholder="Ex. : coudes serrés, descente lente, bien gainer" oninput="tipInp(this.value)">'+esc(D.tip[TIPN]||"")+'</textarea><button class="btn w" style="margin-top:10px" onclick="closeSh()">OK</button>'+(D.tip[TIPN]?'<button class="btn d w" id="tipdl" style="margin-top:8px" onclick="tipDel()">'+(tda?"Confirmer la suppression":"Supprimer le conseil")+'</button>':""));
+ setTimeout(()=>{const x=$("tipx");if(x&&!D.tip[TIPN])x.focus()},250)}
+function tipInp(v){const s=String(v).slice(0,1000);if(s.trim())D.tip[TIPN]=s;else delete D.tip[TIPN];const c=$("tipc");if(c&&ex(ei)&&ex(ei)[0]==TIPN)c.innerHTML=tipIn0(TIPN);clearTimeout(tipT);tipT=setTimeout(save,300)}
+function tipDel(){if(!tda){tda=1;rdSh();setTimeout(()=>{if(tda){tda=0;rdSh()}},4000);return}delete D.tip[TIPN];clearTimeout(tipT);save();closeSh();toast("Conseil supprimé");rd()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&tipT){clearTimeout(tipT);tipT=null;save()}});
 
 /* ====== Paramètres ====== */
 let stg=0;
