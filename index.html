@@ -178,7 +178,7 @@ html{-webkit-text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(a)a.style.height=""}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.18";
+const APPV="1.19";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -339,9 +339,9 @@ function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.get
  const bb=pre?new Date(START+"T12:00"):g,b=new Date(bb.getFullYear(),bb.getMonth()+cm,1,12),y=b.getFullYear(),m=b.getMonth(),N=new Date(y,m+1,0).getDate(),f=(new Date(y,m,1).getDay()+6)%7;let pr=0,fa=0,c="";
  ["L","M","M","J","V","S","D"].forEach(x=>c+='<span style="font-weight:700">'+x+'</span>');for(let i=0;i<f;i++)c+="<div></div>";
  for(let d=1;d<=N;d++){const dt=new Date(y,m,d,12),id=iso(dt),sch=!!P(dt.getDay()),dn=dn2(id);let col,bd="",op=1;
-  if(id<START){col="#2c2c31";op=.35}else if(dn){col="var(--ac)";if(sch){pr++;fa++}}else if(sch&&id<today&&isVac(id))col="var(--bl)";else if(sch&&id<today){col="#5a1f1b";pr++}else if(sch){col="transparent";bd="1.5px solid "+(isVac(id)?"var(--bl)":"rgba(255,255,255,.3)")}else col="rgba(255,255,255,.05)";
+  if(id<START){col="#2c2c31";op=.35}else if(dn){col="var(--ac)";if(sch){pr++;fa++}}else if(sch&&id<today&&isVac(id))col="var(--bl)";else if(sch&&id<today){col="#e0313b";bd="2px solid #ff7a80";pr++}else if(sch){col="transparent";bd="1.5px solid "+(isVac(id)?"var(--bl)":"rgba(255,255,255,.3)")}else col="rgba(255,255,255,.05)";
   c+='<div style="opacity:'+op+'"><i style="background:'+col+";"+(bd?"border:"+bd+";":"")+(id==today?"box-shadow:0 0 0 2px var(--tx);":"")+(dn?"color:var(--on);":"")+'">'+d+"</i></div>"}
- h+='<div class="c cal2" data-cal="1"><div class="row sp"><div class="row" style="gap:6px"><button class="arw" onclick="cm--;rd()" aria-label="Mois précédent">‹</button><div style="min-width:0"><div class="lbl" style="margin:0;font-size:10.5px">Assiduité</div><h2 style="margin:0;font-size:17px;white-space:nowrap">'+MN[m]+" "+y+'</h2></div><button class="arw" onclick="cm++;rd()" aria-label="Mois suivant">›</button></div><div style="text-align:right;white-space:nowrap"><span class="num ac" style="font-size:24px">'+(pr?Math.round(fa/pr*100)+" %":"–")+'</span><div class="m" style="font-size:11.5px;line-height:1.1">'+fa+"/"+pr+' séances</div></div></div><div class="cal">'+c+'</div><div class="m" style="font-size:11.5px;text-align:center;line-height:1.2"><span class="ac">●</span> faite <span style="color:#c2453c">●</span> manquée <span style="color:var(--bl)">●</span> vacances</div></div>';
+ h+='<div class="c cal2" data-cal="1"><div class="row sp"><div class="row" style="gap:6px"><button class="arw" onclick="cm--;rd()" aria-label="Mois précédent">‹</button><div style="min-width:0"><div class="lbl" style="margin:0;font-size:10.5px">Assiduité</div><h2 style="margin:0;font-size:17px;white-space:nowrap">'+MN[m]+" "+y+'</h2></div><button class="arw" onclick="cm++;rd()" aria-label="Mois suivant">›</button></div><div style="text-align:right;white-space:nowrap"><span class="num ac" style="font-size:24px">'+(pr?Math.round(fa/pr*100)+" %":"–")+'</span><div class="m" style="font-size:11.5px;line-height:1.1">'+fa+"/"+pr+' séances</div></div></div><div class="cal">'+c+'</div><div class="m" style="font-size:11.5px;text-align:center;line-height:1.2"><span class="ac">●</span> faite <span style="color:#ff4d55">●</span> manquée <span style="color:var(--bl)">●</span> vacances</div></div>';
  return h}
 function wCard(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w[n-1],d0=n>1?+(l[1]-w[0][1]).toFixed(1):null;
  return'<div class="c stt" onclick="goSuivi(0)"><div class="lbl">Poids</div><div class="sv"><span class="num">'+(n?l[1]+'<small> kg</small>':"–")+'</span>'+(n&&d0!=null?'<b style="font-size:14px;color:'+(d0>=0?"var(--ok)":"var(--tx)")+'">'+sgn(d0)+' kg</b>':"")+'</div><div class="m" style="font-size:12px;margin-top:auto">'+(n?(d0!=null?"depuis le début":"Pesée du "+fd(l[0])):"Pèse-toi une fois par semaine")+'</div></div>'}
@@ -558,6 +558,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.19",l:["Calendrier de l'Accueil : les jours de séance manqués sont en rouge vif, bien plus visibles."]},
  {v:"1.18",l:["La barre du bas s'affiche en entier sur tous les iPhone, textes des onglets compris."]},
  {v:"1.17",l:["Quand un record et un objectif atteint arrivent en même temps, les deux messages s'affichent l'un après l'autre."]},
  {v:"1.16",l:["Plus sûr : si tes données deviennent illisibles, l'app en garde une copie de secours et te prévient au lieu de repartir de zéro.","Flèches du calendrier plus faciles à toucher."]},
