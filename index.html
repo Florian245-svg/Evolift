@@ -179,7 +179,7 @@ html{-webkit-text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(a)a.style.height=""}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.21";
+const APPV="1.22";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -504,7 +504,7 @@ function pCard(){const s=pState();let b="";
 
 /* ====== Écran allumé pendant la séance ====== */
 let WL=null;
-function wkNeed(){if(document.hidden)return false;if(RT&&!RT.fired)return true;if(tab!=1||stg||sview!="ex")return false;const s=cur();return !!s&&hasSets(s)&&!s.pa&&!sdone()}
+function wkNeed(){if(document.hidden)return false;if(TF&&SH===tfUI)return true;if(RT&&!RT.fired)return true;if(tab!=1||stg||sview!="ex")return false;const s=cur();return !!s&&hasSets(s)&&!s.pa&&!sdone()}
 function wkl(){try{if(!("wakeLock" in navigator))return;if(wkNeed()){if(!WL){WL=1;navigator.wakeLock.request("screen").then(l=>{WL=l;l.addEventListener("release",()=>{if(WL===l)WL=null})}).catch(()=>{WL=null})}}else if(WL&&WL!==1){const l=WL;WL=null;l.release().catch(()=>{})}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTimeout(wkl,300);pSync(1500)}});
 setTimeout(()=>pSync(0),3000);
@@ -561,6 +561,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.22",l:["Objectifs : bouton « Faire mes tests » qui te guide exercice par exercice, avec repos de 3 minutes et résumé de tes records.","Quand tu crées un objectif, tu peux écrire ta propre consigne de test."]},
  {v:"1.21",l:["Tâche « Tests des objectifs » : seuls les tests faits à partir du 15 du mois la cochent."]},
  {v:"1.20",l:["Séance : note un conseil personnel pour chaque exercice. Il réapparaît à chaque séance où tu fais cet exercice."]},
  {v:"1.19",l:["Calendrier de l'Accueil : les jours de séance manqués sont en rouge vif, bien plus visibles."]},
@@ -597,6 +598,33 @@ function tipEd(){const e=ex(ei);if(!e)return;TIPN=e[0];tda=0;
 function tipInp(v){const s=String(v).slice(0,1000);if(s.trim())D.tip[TIPN]=s;else delete D.tip[TIPN];const c=$("tipc");if(c&&ex(ei)&&ex(ei)[0]==TIPN)c.innerHTML=tipIn0(TIPN);clearTimeout(tipT);tipT=setTimeout(save,300)}
 function tipDel(){if(!tda){tda=1;rdSh();setTimeout(()=>{if(tda){tda=0;rdSh()}},4000);return}delete D.tip[TIPN];clearTimeout(tipT);save();closeSh();toast("Conseil supprimé");rd()}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&tipT){clearTimeout(tipT);tipT=null;save()}});
+
+/* ====== Tests guidés (onglet Objectifs) ====== */
+let TF=null;
+function tfSteps(){const G=goals().G,L=[],nxt=(key,S)=>S.findIndex((x,j)=>!(D.o[key]||[])[j]);
+ G.forEach(g=>{
+  if(g.b==2)L.push({k:"te",t:"po",n:"Pompes",how:"Fais le maximum de pompes classiques d'affilée, sans pause. Corps gainé, poitrine près du sol à chaque répétition. Arrête quand la forme casse.",u:"reps"});
+  else if(g.b==1)L.push({k:"te",t:"tr",n:"Tractions",how:"Fais le maximum de tractions strictes, sans élastique. Pars bras tendus, monte le menton au-dessus de la barre, sans élan.",u:"reps"});
+  else if(g.b==4||g.b==5){const key=g.b==4?"mu":"hs",S=g.b==4?MU:HS,j=nxt(key,S);if(j>=0)L.push({k:"pal",key,j,n:g.n,how:"Essaie l'étape suivante : "+S[j]+"."})}
+  else if(g.x&&g.x.t=="p"){const key="x_"+g.x.id,S=g.x.st,j=nxt(key,S);if(j>=0)L.push({k:"pal",key,j,n:g.n,how:(g.x.how?g.x.how+"\n":"")+"Étape à tenter : "+S[j]+"."})}
+  else if(g.x&&g.x.t=="n")L.push({k:"num",id:g.x.id,n:g.n,how:g.x.how||("Fais ton maximum : "+g.n+". Note ton résultat"+(g.x.u?" en "+g.x.u:"")+"."),u:g.x.u||""})});
+ return L}
+function tfStart(){const L=tfSteps();if(!L.length){toast("Aucun objectif à tester","err");return}TF={L,i:0,res:[],re:0};openSh(tfUI);wkl()}
+function tfUI(){if(!TF)return"";const L=TF.L,N=L.length;
+ if(TF.i>=N)return'<h2>Tests terminés 🎯</h2><div class="m">Bravo, tes résultats sont enregistrés.</div><div style="margin-top:10px">'+TF.res.map(r=>'<div class="li"><span style="flex:1;font-weight:600">'+esc(r.n)+'</span><b'+(r.rec?' class="ac"':"")+'>'+esc(r.v)+(r.rec?" 🏆":"")+'</b></div>').join("")+'</div><button class="btn big w" style="margin-top:14px" onclick="tfEnd()">Terminer</button>';
+ if(TF.re){const l=Math.max(0,Math.ceil((TF.re-Date.now())/1000));return'<h2>Repos</h2><div class="m">Ensuite : '+esc(L[TF.i].n)+' ('+(TF.i+1)+" / "+N+')</div><div class="num ac" style="font-size:64px;text-align:center;margin:18px 0">'+Math.floor(l/60)+":"+String(l%60).padStart(2,"0")+'</div><div class="row"><button class="btn s" style="flex:1" onclick="TF.re+=30000;rdSh()">+30 s</button><button class="btn" style="flex:1" onclick="TF.re=0;rdSh()">Passer le repos</button></div>'}
+ const s=L[TF.i];let h='<div class="lbl ac">Test '+(TF.i+1)+" / "+N+'</div><h2 style="margin-top:2px">'+esc(s.n)+'</h2><div class="c" style="margin-top:8px"><div class="lbl" style="margin:0 0 4px">Quoi faire</div><div style="font-weight:600;line-height:1.4;white-space:pre-line">'+esc(s.how)+'</div></div>';
+ if(s.k=="pal")h+='<div class="row" style="margin-top:6px"><button class="btn s" style="flex:1" onclick="tfPal(0)">Pas encore</button><button class="btn" style="flex:1" onclick="tfPal(1)">Réussi ✓</button></div>';
+ else h+='<label class="f">Ton résultat'+(s.u?" ("+esc(s.u)+")":"")+'<input id="tfv" type="number" step="any" inputmode="decimal" style="text-align:center;font-size:26px;min-height:54px"></label><button class="btn big w" style="margin-top:10px" onclick="tfVal()">Valider</button>';
+ return h+'<button class="btn s w" style="margin-top:8px" onclick="tfNext({n:TF.L[TF.i].n,v:\'passé\'})">Passer cet exercice</button>'}
+function tfVal(){const s=TF.L[TF.i],x=$("tfv"),v=parseFloat(x&&x.value);if(isNaN(v)||v<0){toast("Entre ton résultat","err");return}let rec=false;
+ if(s.k=="te"){const k=s.t;D.o.te=D.o.te||{};D.o.tb=D.o.tb||{};if(D.o.tb[k]==null){const b0=tb0(k);D.o.tb[k]=b0==null?v:b0}const b=tbest(k);D.o.te[k]=(D.o.te[k]||[]).filter(q=>q.d!=today);D.o.te[k].push({d:today,v});rec=v>b&&b>0}
+ else{const o=(D.o.x||[]).find(q=>q.id==s.id);if(o){const up=o.g>o.s,H0=o.h||[],pb=H0.length?(up?Math.max:Math.min)(...H0.map(q=>q.v)):null,H=H0.filter(q=>q.d!=today).concat([{d:today,v}]).sort((a,b)=>a.d<b.d?-1:1);rec=pb!==null&&(up?v>pb:v<pb);D.o.x=D.o.x.map(q=>q.id==o.id?Object.assign({},q,{h:H,c:H[H.length-1].v}):q)}}
+ save();tfNext({n:s.n,v:v+(s.u?" "+s.u:""),rec})}
+function tfPal(ok){const s=TF.L[TF.i];if(ok){D.o[s.key]=(D.o[s.key]||[]).slice();D.o[s.key][s.j]=1;save()}tfNext({n:s.n,v:ok?"étape réussie":"pas encore",rec:!!ok})}
+function tfNext(r){TF.res.push(r);TF.i++;TF.re=TF.i<TF.L.length?Date.now()+180000:0;rdSh();$("sh").scrollTop=0}
+function tfEnd(){TF=null;closeSh();rd()}
+setInterval(()=>{if(!TF||!TF.re||SH!==tfUI)return;if(Date.now()>=TF.re){TF.re=0;beep()}rdSh()},500);
 
 /* ====== Paramètres ====== */
 let stg=0;
@@ -654,7 +682,7 @@ function rObj(){const O=D.o,end=O.end||defEnd(),a=new Date(START+"T12:00"),z=new
  const r=goals();OXG=r.G;
  const by=id=>ph.filter(x=>x.id==id)[0],f0=ph.filter(x=>x.pz=="Face").slice(-1)[0],su=by("goal-start"),tu=by("goal-target"),sa=su||f0;
  const slot=(id,lab,p)=>p?'<div onclick="opv(\''+esc(p.id)+'\',1)" style="flex:1;text-align:center;cursor:pointer"><img src="'+esc(p.u)+'" style="width:100%;height:130px;object-fit:contain;background:#000;border-radius:14px;display:block"><div class="m" style="margin-top:6px">'+lab+'</div></div>':'<label style="flex:1;text-align:center;cursor:pointer"><div style="height:130px;border-radius:14px;border:2px dashed var(--bd);display:grid;place-items:center;color:var(--mu);font-weight:700">+ Photo</div><div class="m" style="margin-top:6px">'+lab+'</div><input type="file" accept="image/*" hidden onchange="goalPh(this,\''+id+'\')"></label>';
- let h='<div class="row" style="gap:14px;margin-bottom:8px;align-items:center">'+slot("goal-start","Départ",sa)+'<span class="num ac" style="font-size:26px">→</span>'+slot("goal-target","Objectif",tu)+'</div>';
+ let h='<button class="btn big w" style="margin-bottom:10px" onclick="tfStart()">🎯 Faire mes tests</button><div class="row" style="gap:14px;margin-bottom:8px;align-items:center">'+slot("goal-start","Départ",sa)+'<span class="num ac" style="font-size:26px">→</span>'+slot("goal-target","Objectif",tu)+'</div>';
  h+='<div class="c" style="padding:8px 12px"><div class="row sp"><span style="font-weight:700">Échéance</span><span class="m" style="font-weight:700">'+end.slice(8)+"/"+end.slice(5,7)+"/"+end.slice(0,4)+'</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(tf*100).toFixed(1)+'%"></i></div><div class="m">'+pas+" jours passés · "+(tot-pas)+" restants</div></div>";
  h+='<div class="rings">'+r.G.map((g,i)=>{const C=2*Math.PI*36,p=g.p,s=p>=1?["Atteint","var(--ok)"]:p>=tf+.05?["En avance","var(--ok)"]:p>=tf-.1?["Dans les temps","var(--mu)"]:["En retard","var(--dn)"];
   return'<div class="ring" onclick="goalSh('+i+')"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" fill="none" stroke="#2c2c31" stroke-width="9"/><circle cx="44" cy="44" r="36" fill="none" stroke="'+(p>=1?"#4ade80":"#ff6b1a")+'" stroke-width="9"'+(p>0?' stroke-linecap="round"':"")+' stroke-dasharray="'+(p*C).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 44 44)"/><text x="44" y="52" text-anchor="middle" font-size="24" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="#f4f4f5">'+Math.round(p*100)+'%</text></svg><div style="font-weight:700;font-size:14px;margin-top:2px;line-height:1.15">'+esc(g.n)+'</div><div class="m" style="font-size:12px">'+esc(g.v)+'</div><div style="font-size:12px;font-weight:700;color:'+s[1]+'">'+s[0]+'</div></div>'}).join("")+'</div>';
@@ -678,14 +706,14 @@ function oxDetail(q){if(q.t=="p")return'<div class="m" style="margin-top:8px">Co
 function oxVal(){const v=parseFloat($("oxc").value),d=$("oxcd").value,o=OXG[gi]&&OXG[gi].x;if(isNaN(v)||!d||!o)return;const up=o.g>o.s,H0=o.h||[],pb=H0.length?(up?Math.max:Math.min)(...H0.map(x=>x.v)):null,H=H0.filter(x=>x.d!=d).concat([{d,v}]).sort((x,y)=>x.d<y.d?-1:1);
  D.o.x=(D.o.x||[]).map(x=>x.id==o.id?Object.assign({},x,{h:H,c:H[H.length-1].v}):x);save();toast(pb!==null&&(up?v>pb:v<pb)?"Nouveau record : "+v:"Valeur enregistrée");goals();OXG=goals().G;rd()}
 let OX={};
-function oxForm(m){const q=m==2&&OXG[gi]?OXG[gi].x:null;OX={m,t:q?q.t:"n",n:q?q.n:"",u:q?q.u||"":"",s:q?q.s:"",g:q?q.g:"",st:q&&q.st?q.st.join("\n"):""};
+function oxForm(m){const q=m==2&&OXG[gi]?OXG[gi].x:null;OX={m,t:q?q.t:"n",n:q?q.n:"",u:q?q.u||"":"",s:q?q.s:"",g:q?q.g:"",st:q&&q.st?q.st.join("\n"):"",hw:q?q.how||"":""};
  openSh(()=>{const I=(id,lab,v,ty)=>'<label class="f">'+lab+'<input id="'+id+'" '+(ty?'type="number" step="any" inputmode="decimal" ':"")+'value="'+esc(v)+'"></label>';
   return'<h2>'+(OX.m==2?"Modifier l'objectif":"Nouvel objectif")+'</h2>'+(OX.m==1?'<div class="chips" style="margin-top:6px">'+[["n","Chiffré"],["p","Par paliers"]].map(x=>'<button class="chip'+(OX.t==x[0]?" on":"")+'" onclick="oxKeep();OX.t=\''+x[0]+'\';rdSh()">'+x[1]+'</button>').join("")+"</div>":"")+I("oxn","Nom",OX.n)+
-  (OX.t=="n"?'<div class="g2">'+I("oxs","Départ",OX.s,1)+I("oxg","Cible",OX.g,1)+'</div>'+I("oxu","Unité (kg, reps, cm…)",OX.u):'<label class="f">Une étape par ligne, de la plus facile à la plus dure<textarea id="oxst">'+esc(OX.st)+'</textarea></label>')+'<button class="btn w" style="margin-top:12px" onclick="oxSave()">Enregistrer</button>'})}
-function oxKeep(){const g=id=>$(id)?$(id).value:"";OX.n=g("oxn");OX.s=g("oxs");OX.g=g("oxg");OX.u=g("oxu");OX.st=g("oxst")}
+  (OX.t=="n"?'<div class="g2">'+I("oxs","Départ",OX.s,1)+I("oxg","Cible",OX.g,1)+'</div>'+I("oxu","Unité (kg, reps, cm…)",OX.u):'<label class="f">Une étape par ligne, de la plus facile à la plus dure<textarea id="oxst">'+esc(OX.st)+'</textarea></label>')+'<label class="f">Comment faire le test (facultatif)<textarea id="oxhw" placeholder="Ex. : gainage planche, chrono jusqu\'à ce que les hanches tombent">'+esc(OX.hw)+'</textarea></label><button class="btn w" style="margin-top:12px" onclick="oxSave()">Enregistrer</button>'})}
+function oxKeep(){const g=id=>$(id)?$(id).value:"";OX.n=g("oxn");OX.s=g("oxs");OX.g=g("oxg");OX.u=g("oxu");OX.st=g("oxst");OX.hw=g("oxhw")}
 function oxSave(){oxKeep();if(!OX.n.trim()){toast("Donne un nom","err");return}let q;
- if(OX.t=="n"){const a=parseFloat(OX.s),b=parseFloat(OX.g);if(isNaN(a)||isNaN(b)||a==b){toast("Départ et cible différents","err");return}q={t:"n",n:OX.n.trim(),u:OX.u.trim(),s:a,g:b}}
- else{const L=OX.st.split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length){toast("Ajoute au moins une étape","err");return}q={t:"p",n:OX.n.trim(),st:L}}
+ if(OX.t=="n"){const a=parseFloat(OX.s),b=parseFloat(OX.g);if(isNaN(a)||isNaN(b)||a==b){toast("Départ et cible différents","err");return}q={t:"n",n:OX.n.trim(),u:OX.u.trim(),s:a,g:b,how:OX.hw.trim().slice(0,400)}}
+ else{const L=OX.st.split("\n").map(x=>x.trim()).filter(Boolean);if(!L.length){toast("Ajoute au moins une étape","err");return}q={t:"p",n:OX.n.trim(),st:L,how:OX.hw.trim().slice(0,400)}}
  if(OX.m==2){const o=OXG[gi].x;D.o.x=(D.o.x||[]).map(x=>x.id==o.id?Object.assign({},x,q,{c:q.t=="n"?(x.c==null?q.s:x.c):0}):x)}else{q.id="g"+Date.now();q.c=q.t=="n"?q.s:0;D.o.x=(D.o.x||[]).concat([q])}
  save();closeSh();toast("Objectif enregistré","ok");rd()}
 
