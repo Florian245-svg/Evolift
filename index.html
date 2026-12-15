@@ -179,7 +179,7 @@ html{-webkit-text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(a)a.style.height=""}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.20";
+const APPV="1.21";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -297,7 +297,9 @@ function vtog(){const v=(D.o.vp||[]).map(p=>p.slice());if(vacOn()){const l=v[v.l
 const TST=[{k:"po",n:"pompes",b:2},{k:"tr",n:"tractions",b:1}];
 function ters(k){return((D.o.te||{})[k]||[]).slice().sort((a,b)=>a.d<b.d?-1:1)}
 function tbest(k){return Math.max(0,...ters(k).map(x=>x.v))}
-function tdn(k){return ters(k).some(x=>x.d.slice(0,7)==today.slice(0,7))}
+/* Tests du mois : seuls ceux faits à partir du 15 comptent (un test du début du mois ne coche pas la tâche). */
+const tst15=d=>d&&d.slice(0,7)==today.slice(0,7)&&d>=today.slice(0,7)+"-15";
+function tdn(k){return ters(k).some(x=>tst15(x.d))}
 function tb0(k){const t=ters(k);if(D.o.tb&&D.o.tb[k]!=null)return D.o.tb[k];if(!t.length)return null;return t[0].v}
 function ste(k){const iv=$("t"+k),v=+iv.value,d=$("td"+k).value;if(iv.value===""||!(v>=0)||!d)return;D.o.te=D.o.te||{};D.o.tb=D.o.tb||{};if(D.o.tb[k]==null){const b0=tb0(k);D.o.tb[k]=b0==null?v:b0}
  D.o.te[k]=(D.o.te[k]||[]).filter(x=>x.d!=d);const b=tbest(k);D.o.te[k].push({d:d,v:v});save();toast(v>b&&b>0?"🏆 Nouveau record : "+v:"Test enregistré : "+v,v>b&&b>0?"rec":"ok");rd()}
@@ -318,7 +320,7 @@ function checklistOld(){const g=new Date(),T=P(g.getDay()),it=[];
  if(T&&today>=START)it.push(["Séance : "+(T.t.split(" · ")[1]||T.t),dn2(today),"openSession()"]);
  if(g.getDay()==(D.cfg.wd??2))it.push(["Pesée à jeun",D.w.some(q=>q[0]==today),"goSuivi(0)"]);
  if(g.getDate()==1){it.push(["Mensurations",D.m.some(q=>q.d==today),"goSuivi(1)"]);it.push(["Photos de progression",ph.some(q=>q.d==today),"goSuivi(2)"])}
- if(today>=START){const hd=D.o.hid||[],ms=today.slice(0,7),nd=[];TST.forEach(t=>{if(hd.indexOf(t.b)<0)nd.push(tdn(t.k))});(D.o.x||[]).forEach(q=>{if(q.t=="n")nd.push((q.h||[]).some(x=>x.d.slice(0,7)==ms))});
+ if(today>=START){const hd=D.o.hid||[],ms=today.slice(0,7),nd=[];TST.forEach(t=>{if(hd.indexOf(t.b)<0)nd.push(tdn(t.k))});(D.o.x||[]).forEach(q=>{if(q.t=="n")nd.push((q.h||[]).some(x=>tst15(x.d)))});
   const al=nd.length&&nd.every(Boolean);if(nd.length&&(g.getDate()==15||(g.getDate()>15&&!al)))it.push(["Tests des objectifs",al,"swTab(3)"])}
  if(!it.length)return"";const dn=it.filter(x=>x[1]).length;
  return'<div class="c"><div class="row sp"><h2 style="margin:0">À faire</h2><span class="m">'+dn+"/"+it.length+'</span></div>'+it.map(x=>'<div class="li" onclick="'+x[2]+'" style="cursor:pointer"><span class="ck'+(x[1]?" on":"")+'">'+(x[1]?"✓":"")+'</span><span style="flex:1;font-weight:600;'+(x[1]?"color:var(--mu);text-decoration:line-through":"")+'">'+esc(x[0])+'</span><span class="m" style="font-size:18px">›</span></div>').join("")+'</div>'}
@@ -533,7 +535,7 @@ function checklist(){const g=new Date(),T=P(g.getDay()),it=[];
  if(T&&today>=START)it.push(["Séance : "+(T.t.split(" · ")[1]||T.t),dn2(today),"openSession()"]);
  if(g.getDay()==(D.cfg.wd??2))it.push(["Pesée à jeun",D.w.some(q=>q[0]==today),"goSuivi(0)"]);
  if(g.getDate()==1){it.push(["Mensurations",D.m.some(q=>q.d==today),"goSuivi(1)"]);it.push(["Photos de progression",ph.some(q=>q.d==today),"goSuivi(2)"])}
- if(today>=START){const hd=D.o.hid||[],ms=today.slice(0,7),nd=[];TST.forEach(t=>{if(hd.indexOf(t.b)<0)nd.push(tdn(t.k))});(D.o.x||[]).forEach(q=>{if(q.t=="n")nd.push((q.h||[]).some(x=>x.d.slice(0,7)==ms))});
+ if(today>=START){const hd=D.o.hid||[],ms=today.slice(0,7),nd=[];TST.forEach(t=>{if(hd.indexOf(t.b)<0)nd.push(tdn(t.k))});(D.o.x||[]).forEach(q=>{if(q.t=="n")nd.push((q.h||[]).some(x=>tst15(x.d)))});
   const al=nd.length&&nd.every(Boolean);if(nd.length&&(g.getDate()==15||(g.getDate()>15&&!al)))it.push(["Tests des objectifs",al,"swTab(3)"])}
  const mine=D.tk.filter(q=>tkOn(q,today)||(q.r=="n"&&q.d<today&&!tkDone(q,q.d))).sort((a,b)=>((a.t||"99")<(b.t||"99")?-1:1)),all=it.length+mine.length,dn=it.filter(x=>x[1]).length+mine.filter(q=>tkDone(q,q.r=="n"?q.d:today)).length;
  let h='<div class="c" style="padding:8px 14px;margin-bottom:6px"><div class="row sp" style="margin-bottom:2px"><div class="row" style="gap:10px;align-items:baseline"><h2 style="margin:0">À faire</h2>'+(all?'<span class="m" style="font-weight:700;font-size:13px">'+dn+"/"+all+'</span>':"")+'</div><button class="arw" style="width:36px;height:36px;font-size:22px;font-weight:700;color:var(--ac);background:var(--acs)" onclick="tkForm()" aria-label="Ajouter une tâche">+</button></div>';
@@ -559,6 +561,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.21",l:["Tâche « Tests des objectifs » : seuls les tests faits à partir du 15 du mois la cochent."]},
  {v:"1.20",l:["Séance : note un conseil personnel pour chaque exercice. Il réapparaît à chaque séance où tu fais cet exercice."]},
  {v:"1.19",l:["Calendrier de l'Accueil : les jours de séance manqués sont en rouge vif, bien plus visibles."]},
  {v:"1.18",l:["La barre du bas s'affiche en entier sur tous les iPhone, textes des onglets compris."]},
