@@ -1,5 +1,5 @@
 // Evolift : fonctionne hors connexion. Change VERSION à chaque mise à jour.
-const VERSION = "evolift-v26";
+const VERSION = "evolift-v27";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./splash-discipline.jpg", "./splash-constance.jpg", "./splash-excuse.jpg"];
 
 self.addEventListener("install", e => {

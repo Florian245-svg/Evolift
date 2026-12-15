@@ -179,7 +179,7 @@ html{-webkit-text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(a)a.style.height=""}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.22";
+const APPV="1.23";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -347,7 +347,9 @@ function rToday(){const g=new Date(),pre=today<START,T=P(g.getDay()),ds=JR[g.get
  h+='<div class="c cal2" data-cal="1"><div class="row sp"><div class="row" style="gap:6px"><button class="arw" onclick="cm--;rd()" aria-label="Mois précédent">‹</button><div style="min-width:0"><div class="lbl" style="margin:0;font-size:10.5px">Assiduité</div><h2 style="margin:0;font-size:17px;white-space:nowrap">'+MN[m]+" "+y+'</h2></div><button class="arw" onclick="cm++;rd()" aria-label="Mois suivant">›</button></div><div style="text-align:right;white-space:nowrap"><span class="num ac" style="font-size:24px">'+(pr?Math.round(fa/pr*100)+" %":"–")+'</span><div class="m" style="font-size:11.5px;line-height:1.1">'+fa+"/"+pr+' séances</div></div></div><div class="cal">'+c+'</div><div class="m" style="font-size:11.5px;text-align:center;line-height:1.2"><span class="ac">●</span> faite <span style="color:#ff4d55">●</span> manquée <span style="color:var(--bl)">●</span> vacances</div></div>';
  return h}
 function wCard(){const w=D.w.slice().sort((a,b)=>a[0]<b[0]?-1:1),n=w.length,l=w[n-1],d0=n>1?+(l[1]-w[0][1]).toFixed(1):null;
- return'<div class="c stt" onclick="goSuivi(0)"><div class="lbl">Poids</div><div class="sv"><span class="num">'+(n?l[1]+'<small> kg</small>':"–")+'</span>'+(n&&d0!=null?'<b style="font-size:14px;color:'+(d0>=0?"var(--ok)":"var(--tx)")+'">'+sgn(d0)+' kg</b>':"")+'</div><div class="m" style="font-size:12px;margin-top:auto">'+(n?(d0!=null?"depuis le début":"Pesée du "+fd(l[0])):"Pèse-toi une fois par semaine")+'</div></div>'}
+ /* Écart sur la semaine : dernière pesée comparée à celle d'environ 7 jours avant (au moins 5 jours d'écart), sinon à la précédente. */
+ let pw=null;if(n>1){const lim=iso(new Date(new Date(l[0]+"T12:00").getTime()-5*864e5));for(let i=n-2;i>=0;i--)if(w[i][0]<=lim){pw=w[i];break}if(!pw)pw=w[n-2]}const d7=pw?+(l[1]-pw[1]).toFixed(1):null;
+ return'<div class="c stt" onclick="goSuivi(0)"><div class="lbl">Poids</div><div class="sv"><span class="num">'+(n?l[1]+'<small> kg</small>':"–")+'</span>'+(n&&d0!=null?'<b style="font-size:14px;color:'+(d0>=0?"var(--ok)":"var(--tx)")+'">'+sgn(d0)+' kg</b>':"")+'</div><div class="m" style="font-size:12px;margin-top:auto">'+(n?(d0!=null?"depuis le début":"Pesée du "+fd(l[0])):"Pèse-toi une fois par semaine")+'</div>'+(d7!=null?'<div style="font-size:12px;font-weight:700;margin-top:2px;color:var(--mu)">'+(d7>0?"▲ ":d7<0?"▼ ":"= ")+sgn(d7)+' kg sur la semaine</div>':"")+'</div>'}
 
 /* ====== Onglet Séance ====== */
 function rSession(){if(sview=="hist")return rHist();if(sview=="prog")return rProg();
@@ -561,6 +563,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.23",l:["Accueil : sous ton poids, ce que tu as pris ou perdu sur la dernière semaine."]},
  {v:"1.22",l:["Objectifs : bouton « Faire mes tests » qui te guide exercice par exercice, avec repos de 3 minutes et résumé de tes records.","Quand tu crées un objectif, tu peux écrire ta propre consigne de test."]},
  {v:"1.21",l:["Tâche « Tests des objectifs » : seuls les tests faits à partir du 15 du mois la cochent."]},
  {v:"1.20",l:["Séance : note un conseil personnel pour chaque exercice. Il réapparaît à chaque séance où tu fais cet exercice."]},
