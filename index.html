@@ -179,7 +179,7 @@ html{-webkit-text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 function fixH(){const a=document.getElementById("app");if(a)a.style.height=""}
 ["resize","orientationchange","pageshow","focus"].forEach(n=>window.addEventListener(n,()=>{fixH();setTimeout(fixH,300)}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(fixH,100)});
-const APPV="1.23";
+const APPV="1.24";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 let today=iso(new Date());
@@ -399,7 +399,7 @@ function rProg(){let h='<button class="btn s" style="margin-bottom:8px" onclick=
  const free=WK.filter(k=>!P(k));
  if(free.length)h+='<div class="c"><h2>Ajouter un jour</h2><div class="chips">'+free.map(k=>'<button class="chip" onclick="addDay('+k+')">'+JR[k]+'</button>').join("")+'</div></div>';
  if(0)h+='<div class="c"><h2>Minuteur de repos</h2><div class="m">Il sonne et vibre à la fin du repos, tant que l\'app reste ouverte à l\'écran.</div><div class="li" style="margin-top:6px"><span style="flex:1;font-weight:600">Son</span><button class="chip'+(snd()?" on":"")+'" onclick="setPref(\'evo1snd\','+(!snd())+')">'+(snd()?"Activé":"Coupé")+'</button></div><div class="li"><span style="flex:1;font-weight:600">Vibration</span><button class="chip'+(vib()?" on":"")+'" onclick="setPref(\'evo1vib\','+(!vib())+')">'+(vib()?"Activée":"Coupée")+'</button></div><button class="btn w" style="margin-top:10px" onclick="testAlarm()">Tester l\'alarme</button></div>';
- h+='<button class="btn s w" onclick="resetProg()">Choisir un autre programme</button>';return h}
+ h+='<button class="btn s w" onclick="ppSh()">Coller un programme</button><button class="btn s w" style="margin-top:8px" onclick="resetProg()">Choisir un autre programme</button>';return h}
 function mvEx(k,i,d){const a=P(k).e,j=i+d;[a[i],a[j]]=[a[j],a[i]];save();rd()}
 function addDay(k){D.pg[k]={t:JR[k]+" · nouvelle séance",e:[]};save();rd();editDay(k)}
 function resetProg(){openSh(()=>'<h2>Changer de programme</h2><div class="m">Ton programme actuel sera remplacé. Ton historique de séances est conservé.</div><button class="opt" onclick="setProg(pplProg(false))"><span style="flex:1"><b>PPL 3 jours</b><div class="m">Lundi push, mercredi pull, vendredi legs</div></span></button><button class="opt" onclick="setProg(pplProg(true))"><span style="flex:1"><b>PPL 6 jours</b><div class="m">Push, pull, legs, deux fois par semaine</div></span></button><button class="opt" onclick="setProg({})"><span style="flex:1"><b>Programme vide</b><div class="m">Tu ajoutes tes jours et tes exercices toi-même</div></span></button>')}
@@ -563,6 +563,7 @@ function goalCard(){let G=[];try{G=goals().G}catch(e){}const n=G.length,p=n?G.re
 
 /* ====== Nouveautés (après chaque mise à jour) ====== */
 const NEWS=[
+ {v:"1.24",l:["Programme : « Coller un programme » remplace ton programme à partir d'un simple texte, en gardant ton historique."]},
  {v:"1.23",l:["Accueil : sous ton poids, ce que tu as pris ou perdu sur la dernière semaine."]},
  {v:"1.22",l:["Objectifs : bouton « Faire mes tests » qui te guide exercice par exercice, avec repos de 3 minutes et résumé de tes records.","Quand tu crées un objectif, tu peux écrire ta propre consigne de test."]},
  {v:"1.21",l:["Tâche « Tests des objectifs » : seuls les tests faits à partir du 15 du mois la cochent."]},
@@ -628,6 +629,37 @@ function tfPal(ok){const s=TF.L[TF.i];if(ok){D.o[s.key]=(D.o[s.key]||[]).slice()
 function tfNext(r){TF.res.push(r);TF.i++;TF.re=TF.i<TF.L.length?Date.now()+180000:0;rdSh();$("sh").scrollTop=0}
 function tfEnd(){TF=null;closeSh();rd()}
 setInterval(()=>{if(!TF||!TF.re||SH!==tfUI)return;if(Date.now()>=TF.re){TF.re=0;beep()}rdSh()},500);
+
+/* ====== Coller un programme (texte) ====== */
+const JRL=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],PALI={"Gainage":"Gainage (secondes)"};
+function ppParse(txt){const pg={},err=[];let k=null;const old={};Object.values(D.pg).forEach(p=>p.e.forEach(e=>old[e[0].toLowerCase()]=e));
+ String(txt).split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l)return;
+  const dm=l.match(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s*(?:[:\-–]\s*(.*))?$/i);
+  if(dm){k=JRL.indexOf(dm[1].toLowerCase());pg[k]={t:JR[k]+(dm[2]?" · "+dm[2].trim():""),e:[]};return}
+  const m=l.match(/^(?:\d+\s*[.)-]\s*)?(.+?)\s*:\s*(\d+)\s*[×xX*]\s*(\d+)(?:\s*(?:-|–|à)\s*(\d+))?\s*(s\b|sec\b|secondes\b)?(.*)$/i);
+  if(!m||k==null){err.push(l);return}
+  let n=m[1].trim().replace(/\s+/g," ");const rest=m[6]||"";if(/par côté/i.test(rest)&&!/par côté/i.test(n))n+=" (par côté)";
+  const S=+m[2],a=+m[3],b=m[4]?+m[4]:a,rm=rest.match(/repos\s*(\d+(?:[.,]\d+)?)\s*(min|mn|s|sec)/i),r=rm?Math.round(parseFloat(rm[1].replace(",","."))*(/^m/i.test(rm[2])?60:1)):90;
+  const al=PALI[n],o=old[n.toLowerCase()]||(al&&old[al.toLowerCase()]);let ty,inc,ph;
+  if(m[5]){ty="d";inc=0;ph=0}
+  else if(o&&o[5]!="d"){ty=o[5];inc=o[6]||0;ph=o[7]||0}
+  else if(/poulie/i.test(n)){ty="c";inc=2.5;ph=0}
+  else if(/pompe|traction|crunch invers|dead bug|gainage|mollet|superman|dips/i.test(n)){ty="b";inc=0;ph=0}
+  else{ty="c";inc=1;ph=/haltère|élévation|curl|fente|soulevé|shrug|oiseau/i.test(n)&&!/gobelet/i.test(n)?1:0}
+  pg[k].e.push([n,S,Math.min(a,b),Math.max(a,b),r,ty,inc,ph])});
+ return{pg,err}}
+let PPT="",PPR=null,ppa=0;
+function ppSh(){ppa=0;openSh(()=>{let h='<h2>Coller un programme</h2><div class="m">Une ligne par jour (« Mardi : pecs, épaules »), puis une ligne par exercice (« Rowing haltères : 3×8-12, repos 90 s »).</div><textarea id="ppx" style="margin-top:10px;min-height:150px" oninput="PPT=this.value;PPR=null;ppa=0">'+esc(PPT)+'</textarea><button class="btn s w" style="margin-top:8px" onclick="PPT=$(\'ppx\').value;PPR=ppParse(PPT);rdSh()">Voir l\'aperçu</button>';
+ if(PPR){const ks=WK.filter(k=>PPR.pg[k]),ne=ks.reduce((t,k)=>t+PPR.pg[k].e.length,0),TY={c:"charge",b:"poids du corps",d:"secondes"},hist={};D.s.forEach(s=>{for(const n in s.e)if(s.e[n].length)hist[n]=1});
+  if(!ks.length)h+='<div class="warn">Aucun jour trouvé : commence par une ligne comme « Mardi : pecs ».</div>';
+  else{h+='<div class="m" style="margin-top:10px;font-weight:700">'+ks.length+" jours · "+ne+' exercices</div>'+ks.map(k=>'<div class="c" style="margin-top:8px"><b>'+esc(PPR.pg[k].t)+'</b>'+PPR.pg[k].e.map(e=>'<div class="m" style="font-size:13px;margin-top:3px">'+esc(e[0])+" · "+e[1]+"×"+e[2]+(e[3]!=e[2]?"-"+e[3]:"")+(e[5]=="d"?" s":"")+" · repos "+fm(e[4])+" · "+TY[e[5]]+(e[5]=="c"?(e[7]?" par haltère":" totale"):"")+(hist[e[0]]||(PALI[e[0]]&&hist[PALI[e[0]]])?' · <span class="ok">historique gardé</span>':"")+'</div>').join("")+'</div>').join("");
+   if(PPR.err.length)h+='<div class="warn">Lignes ignorées : '+PPR.err.map(esc).join(" / ")+'</div>';
+   h+='<button class="btn big w" style="margin-top:12px" onclick="ppApply()">'+(ppa?"Confirmer : remplacer mon programme":"Remplacer mon programme")+'</button><div class="m" style="margin-top:6px;font-size:13px">Ton historique, tes records et tes conseils sont conservés.</div>'}}
+ return h})}
+function ppApply(){if(!PPR)return;if(!ppa){ppa=1;rdSh();setTimeout(()=>{if(ppa){ppa=0;rdSh()}},5000);return}
+ const names={};Object.values(PPR.pg).forEach(p=>p.e.forEach(e=>names[e[0]]=1));
+ for(const n in PALI){const o=PALI[n];if(!names[n]||names[o])continue;D.s.forEach(s=>{if(s.e[o]){s.e[n]=(s.e[n]||[]).concat(s.e[o]);delete s.e[o]}});if(D.st[o]!=null){if(D.st[n]==null)D.st[n]=D.st[o];delete D.st[o]}if(D.tip[o]!=null){if(D.tip[n]==null)D.tip[n]=D.tip[o];delete D.tip[o]}}
+ D.pg=PPR.pg;PPR=null;PPT="";ppa=0;ei=-1;day=P(new Date().getDay())?new Date().getDay():firstDay();save();closeSh();toast("Nouveau programme enregistré","ok");rd()}
 
 /* ====== Paramètres ====== */
 let stg=0;
